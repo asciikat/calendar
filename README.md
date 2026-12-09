@@ -15,6 +15,13 @@ dragging, a bar at the bottom offers **Day before**, **Next day** and **Next wee
 holding it over the ‹ › arrows turns the page. Every move can be undone from the message
 that pops up.
 
+## Ticking things off
+Every event in the list has a round check box next to it, like a job on Mission Board. Tap it
+when the thing's done: the event stays where it is, crossed out, and the message that pops up
+can undo it. Tap the check again to un-tick it. In the **Show all days** grids, open an event
+and tick **Done** in the form. A done event syncs like any other change, and Mission Possible
+Pro's **Coming up** stops showing it.
+
 ## Sahara skin
 Open Ezycal with `?theme=sahara` (e.g. `index.html?theme=sahara`, or `?embed=1&theme=sahara`
 inside another app) and it wears the Sahara app's look: night purple, a dotted background,
