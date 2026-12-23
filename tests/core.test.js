@@ -497,6 +497,11 @@ test('store settings are sanitised and persisted', () => {
   const again = C.createStore({ storage }).settings();
   eq([again.view, again.clock24, again.weekStart, again.focusMin], ['week', true, 1, 25]);
 });
+test('the just-what\'s-on setting is kept, and off by default', () => {
+  eq(C.sanitizeSettings({}).justOn, false);
+  eq(C.sanitizeSettings({ justOn: true }).justOn, true);
+  eq(C.sanitizeSettings({ justOn: 'yes' }).justOn, false);
+});
 test('store survives corrupt storage and blocked storage', () => {
   const storage = fakeStorage();
   storage.setItem('easycal.v1', '{nope');
@@ -573,9 +578,30 @@ test('defaultLength: an hour, or what fits', () => {
   eq(C.defaultLength([x], '2026-10-01', 540), 60);
   eq(C.defaultLength([x], '2026-10-01', 630), 60);
 });
+test('nextStart: never before the floor (now, when planning today)', () => {
+  const d = '2026-10-01';
+  const a = item({ title: 'A', date: d, time: '13:30', durationMin: 30 });
+  const b = item({ title: 'B', date: d, time: '14:00', durationMin: 60 });
+  eq(C.nextStart([a, b], d, null, 836), 900); // 1:56pm: straight after what's on now
+  eq(C.nextStart([], d, null, 841), 855); // 2:01pm: the next quarter hour
+  eq(C.nextStart([], d, 540, 840), 840); // the last thing added ended this morning
+  eq(C.nextStart([], d, 960, 840), 960); // or ends later: follow it
+  eq(C.nextStart([], d, null, 1435), 1425); // nothing left of the day
+});
+test('planWindow: today starts at the hour it is now', () => {
+  const past = { s: 420, e: 480 };
+  const on = { s: 810, e: 840 };
+  eq(C.planWindow([past, on], { now: 836 }), { from: 780, to: 1140 });
+  eq(C.planWindow([past], { now: 836, early: 'day' }), { from: 420, to: 1140 });
+  eq(C.planWindow([past], { now: 836, early: 'all' }), { from: 0, to: 1140 });
+  eq(C.planWindow([], { now: 1090 }), { from: 1080, to: 1320 }); // 6:10pm: still four hours ahead
+  eq(C.planWindow([], { now: 1430 }), { from: 1380, to: 1440 });
+  eq(C.planWindow([], { now: 300 }), { from: 420, to: 1140 }); // 5am: the day still starts at 7
+  eq(C.planWindow([], { now: 836, draft: { s: 540, e: 600 } }), { from: 540, to: 1140 });
+});
 test('planWindow: 7am to 7pm, stretched only when needed', () => {
-  eq(C.planWindow([], false, false), { from: 420, to: 1140 });
-  eq(C.planWindow([], true, true), { from: 0, to: 1440 });
-  eq(C.planWindow([{ s: 390, e: 450 }, { s: 1170, e: 1215 }], false, false), { from: 360, to: 1260 });
-  eq(C.planWindow([{ s: 1380, e: 1500 }], false, false), { from: 420, to: 1440 });
+  eq(C.planWindow([]), { from: 420, to: 1140 });
+  eq(C.planWindow([], { early: 'all', late: true }), { from: 0, to: 1440 });
+  eq(C.planWindow([{ s: 390, e: 450 }, { s: 1170, e: 1215 }]), { from: 360, to: 1260 });
+  eq(C.planWindow([{ s: 1380, e: 1500 }]), { from: 420, to: 1440 });
 });
