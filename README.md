@@ -21,6 +21,9 @@ The planner shows up to 7pm (always at least a few hours ahead), and stretches i
 outside that. Buttons above and below it open the rest of the day. Tap an empty time to jump
 there, or tap an event to change it.
 
+On a wide screen the add box and the day's list sit on the left and the planner beside them, with
+bigger text and buttons. Longer views show their days two across.
+
 **Just what's on** (the switch at the top) hides the hours and leaves only that day's events:
 three things on, three things on screen. This device remembers it.
 
