@@ -549,3 +549,33 @@ test('deleted records merge as deletions', () => {
   b.importData(a.exportData());
   eq(b.get(x.id), null);
 });
+
+// ── the day planner ──
+test('stepDuration: quarter hours to an hour, then half hours', () => {
+  eq([15, 30, 45, 60, 90, 720].map((m) => C.stepDuration(m, 1)), [30, 45, 60, 90, 120, 720]);
+  eq([120, 90, 60, 30, 15].map((m) => C.stepDuration(m, -1)), [90, 60, 45, 15, 15]);
+  eq([C.stepDuration(50, 1), C.stepDuration(50, -1), C.stepDuration(75, 1), C.stepDuration(75, -1)], [60, 45, 90, 60]);
+});
+test('nextStart: 7am, then follows on, skipping what is taken', () => {
+  const d = '2026-10-01';
+  eq(C.nextStart([], d), 420);
+  const gym = item({ title: 'Gym', date: d, time: '07:00', durationMin: 120 });
+  eq(C.nextStart([gym], d, 540), 540); // 7am gym for two hours: next is 9am
+  eq(C.nextStart([gym], d), 540);
+  const call = item({ title: 'Call', date: d, time: '09:00', durationMin: 20 });
+  eq(C.nextStart([gym, call], d, 540), 570);
+  const late = item({ title: 'Late', date: d, time: '23:00', durationMin: 60 });
+  eq(C.nextStart([gym, late], d, 1440), 540); // day's end reached: back to the first gap
+});
+test('defaultLength: an hour, or what fits', () => {
+  const x = item({ title: 'X', date: '2026-10-01', time: '10:30' });
+  eq(C.defaultLength([x], '2026-10-01', 600), 30);
+  eq(C.defaultLength([x], '2026-10-01', 540), 60);
+  eq(C.defaultLength([x], '2026-10-01', 630), 60);
+});
+test('planWindow: 7am to 7pm, stretched only when needed', () => {
+  eq(C.planWindow([], false, false), { from: 420, to: 1140 });
+  eq(C.planWindow([], true, true), { from: 0, to: 1440 });
+  eq(C.planWindow([{ s: 390, e: 450 }, { s: 1170, e: 1215 }], false, false), { from: 360, to: 1260 });
+  eq(C.planWindow([{ s: 1380, e: 1500 }], false, false), { from: 420, to: 1440 });
+});

@@ -233,13 +233,41 @@ svg { display: block; flex: none; }
 .planner { margin-top: 18px; border: 1px solid var(--line); background: var(--asphalt); }
 .plan-allday { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .plan-allday:empty { display: none; }
-.plan-body { --hour: 48px; position: relative; height: calc(24 * var(--hour)); }
+.plan-body { position: relative; margin: 10px 0; }
+.plan-more { display: block; width: 100%; }
+.plan-more:first-of-type { border-bottom: 1px solid var(--line); }
+.plan-more.is-late { border-top: 1px solid var(--line); }
+.plan-now { position: absolute; left: 60px; right: 0; z-index: 2; border-top: 2px solid var(--neon); pointer-events: none; }
+.plan-now::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--neon); }
+.plan-next { position: absolute; left: 60px; right: 6px; overflow: hidden; padding: 3px 6px; border: 2px dashed var(--palm); background: rgba(46, 230, 200, .06); color: var(--palm); font: 800 12px/1 var(--font-hud); letter-spacing: .06em; pointer-events: none; }
+/* the "what's next" bar above the planner; it stays in reach while you scroll */
+form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--palm); background: var(--asphalt-hi); box-shadow: 0 10px 20px rgba(0, 0, 0, .35); }
+.comp-row { display: flex; align-items: center; gap: 8px; }
+.comp-row label { font: 900 24px/1 var(--font-display); text-transform: uppercase; }
+.comp-note { margin-left: auto; text-align: right; color: var(--smog); font: 600 13px/1.2 var(--font-body); }
+.comp-note.is-warn { color: var(--gold); }
+.composer input { min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--night); font: 600 16px/1.2 var(--font-body); color-scheme: dark; }
+.composer input[name="title"] { flex: 1; }
+.composer input[name="time"] { flex: none; width: 126px; }
+.composer input:focus { outline: none; border-color: var(--palm); }
+.length { display: flex; align-items: center; gap: 6px; }
+.length .btn { padding: 0 6px; font: 800 16px/1 var(--font-hud); letter-spacing: .02em; text-transform: none; }
+.length .btn[aria-pressed="true"] { border-color: var(--palm); background: rgba(46, 230, 200, .16); color: var(--palm); }
+.length .btn[data-step] { font-size: 24px; padding: 0; }
+.length .btn:disabled { opacity: .4; cursor: default; }
+.length output { min-width: 56px; text-align: center; white-space: nowrap; font: 800 16px/1 var(--font-hud); }
+.stepper { display: flex; align-items: center; margin-left: auto; }
+.event-time small { display: block; margin-top: 2px; font-size: 12px; text-transform: none; color: var(--smog); }
+@media (max-height: 480px) { form.composer { position: static; } }
 .plan-label { position: absolute; left: 0; width: 52px; transform: translateY(-50%); padding-right: 8px; text-align: right; font: 800 11px/1 var(--font-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--smog); }
 .plan-line { position: absolute; left: 60px; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
 .plan-slot { position: absolute; left: 60px; right: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .plan-slot:hover, .plan-slot:focus-visible { background: color-mix(in srgb, var(--neon) 6%, transparent); }
 .plan-lanes { position: absolute; top: 0; bottom: 0; left: 60px; right: 6px; pointer-events: none; }
 .plan-ev { position: absolute; display: flex; flex-direction: column; gap: 2px; overflow: hidden; padding: 4px 6px; border: 0; border-left: 3px solid var(--t); background: var(--t-bg); color: var(--ink); text-align: left; font: 700 13px/1.2 var(--font-body); pointer-events: auto; }
+/* half an hour or less: time and name on one line */
+.plan-ev.is-short { flex-direction: row; align-items: center; gap: 6px; padding: 0 6px; font-size: 12px; line-height: 1; }
+.plan-ev.is-short span { white-space: nowrap; }
 .plan-ev:hover { filter: brightness(1.15); }
 .plan-ev em { font: 800 11px/1 var(--font-hud); letter-spacing: .06em; font-style: normal; color: var(--t); }
 .plan-ev span { overflow-wrap: anywhere; }
@@ -492,7 +520,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   background-size: 18px 18px;
 }
 .sahara body::before { display: none; }
-.sahara .bar, .sahara .day, .sahara .mini, .sahara .planner, .sahara .grid, .sahara .views, .sahara dialog, .sahara .toast {
+.sahara .bar, .sahara .day, .sahara .mini, .sahara .planner, .sahara .composer, .sahara .grid, .sahara .views, .sahara dialog, .sahara .toast {
   border: 3px solid var(--sh-border);
   box-shadow: 4px 4px 0 var(--shade);
 }
@@ -508,6 +536,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .sahara .event, .sahara .chip, .sahara .plan-ev { border-left-width: 4px; }
 .sahara .tick { border: 3px solid var(--sh-border); border-radius: 0; background: var(--night); color: var(--neon); }
 .sahara .tick[aria-pressed="true"] { border-color: var(--shade); background: var(--neon); color: var(--shade); box-shadow: 3px 3px 0 var(--shade); }
+.sahara .composer input { border: 2px solid var(--sh-border); }
+.sahara .comp-row label { font: 400 12px/1.4 var(--sh-pixel); color: var(--neon); }
 /* pixel headings, sized for a wide pixel font */
 .sahara .month-title { min-width: 0; font: 400 13px/1.4 var(--sh-pixel); color: var(--neon); text-shadow: 2px 2px 0 var(--shade); }
 .sahara .month-head { font: 400 12px/1.4 var(--sh-pixel); text-shadow: 2px 2px 0 var(--shade); }
@@ -634,6 +664,27 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     </div>
   </div>
 
+  <!-- Day view: type, pick how long, add. The next one picks up where it ends. Kept outside
+       #cal so a redraw never wipes what's being typed. -->
+  <form class="composer" id="composer" novalidate hidden>
+    <div class="comp-row"><label for="comp-title" id="comp-label"></label><span class="comp-note" id="comp-note"></span></div>
+    <div class="comp-row">
+      <input type="time" name="time" step="900" aria-label="Start time">
+      <input id="comp-title" name="title" maxlength="200" placeholder="e.g. Gym" autocomplete="off" enterkeyhint="done">
+      <button class="btn btn--primary" type="submit">Add</button>
+    </div>
+    <div class="length" data-length role="group" aria-label="How long?">
+      <button class="btn" type="button" data-len="15" aria-label="15 minutes">15m</button>
+      <button class="btn" type="button" data-len="30" aria-label="30 minutes">30m</button>
+      <button class="btn" type="button" data-len="60" aria-label="1 hour">1h</button>
+      <span class="stepper">
+        <button class="btn" type="button" data-step="-1" aria-label="Shorter">−</button>
+        <output aria-live="polite"></output>
+        <button class="btn" type="button" data-step="1" aria-label="Longer">+</button>
+      </span>
+    </div>
+  </form>
+
   <section id="cal" aria-label="Calendar"></section>
 
   <footer class="foot">
@@ -671,6 +722,18 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
           <option value="adventure">Orange · Fun</option>
         </select>
       </label>
+    </div>
+    <div class="field" id="length-row"><span>How long?</span>
+    <div class="length" data-length role="group" aria-label="How long?">
+      <button class="btn" type="button" data-len="15" aria-label="15 minutes">15m</button>
+      <button class="btn" type="button" data-len="30" aria-label="30 minutes">30m</button>
+      <button class="btn" type="button" data-len="60" aria-label="1 hour">1h</button>
+      <span class="stepper">
+        <button class="btn" type="button" data-step="-1" aria-label="Shorter">−</button>
+        <output aria-live="polite"></output>
+        <button class="btn" type="button" data-step="1" aria-label="Longer">+</button>
+      </span>
+    </div>
     </div>
     <label class="check-row" id="done-row"><input type="checkbox" name="done"><span>Done</span></label>
     <p class="err" id="err" role="alert"></p>
@@ -717,7 +780,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   const VIEW_KEYS = ['day', 'week', 'week2', 'month', 'month3', 'month6', 'year'];
   const PERIOD = { day: 'today', week: 'this week', week2: 'these two weeks', month: 'this month', month3: 'these three months', month6: 'these six months', year: 'this year' };
-  const ui = { anchor: todayISO(), editId: null, earlier: '' };
+  const ui = { anchor: todayISO(), editId: null, earlier: '', early: false, late: false, length: C.DEFAULT_DURATION };
+  // what the Day view's bar is about to add. `lastId` is the previous thing added: the next
+  // start follows its end. `time` and `length` are only set once chosen by hand
+  let draft = { iso: '', lastId: null, time: null, length: null, typed: '' };
   const view = () => (VIEW_KEYS.includes(store.settings().view) ? store.settings().view : 'month');
   const range = () => C.rangeFor(view(), ui.anchor, WEEK_START);
 
@@ -765,7 +831,11 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     });
 
     let html;
-    if (v === 'day') html = list(byDay, today, v) + planner(byDay.get(r.start) || [], r.start);
+    $('composer').hidden = v !== 'day';
+    if (v === 'day') {
+      renderComposer(r.start);
+      html = (byDay.size ? list(byDay, today, v) : '') + planner(byDay.get(r.start) || [], r.start, today);
+    }
     else if (!showAll) {
       // when today is in view, the list starts at today; earlier days wait behind a button
       let earlier = 0;
@@ -832,20 +902,21 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
         ${!occ.length ? '<p class="none">Nothing on tomorrow</p>' : `<ul class="events">${occ.map((o) => `<li class="ev-row${doneCls(o.item)}">
           <button class="tick" type="button" data-tick="${esc(o.item.id)}" aria-pressed="${isDone(o.item)}" aria-label="Done: ${esc(o.item.title)}">${TICK}</button>
           <button class="event" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
-          <span class="event-time">${timeLabel(o.item, o)}</span><span class="event-title">${esc(o.item.title)}</span></button></li>`).join('')}</ul>`}
+          <span class="event-time">${timeLabel(o.item, o)}${v === 'day' && C.isTimed(o.item) ? `<small>${C.fmtDuration(C.durationOf(o.item))}</small>` : ''}</span><span class="event-title">${esc(o.item.title)}</span></button></li>`).join('')}</ul>`}
       </div>`;
     });
     return `${html}</div>${banner}`;
   }
 
   // a day as an hour-by-hour timeline: untimed things on top, timed ones placed by
-  // their start and length (overlaps sit side by side); tap an empty half hour to add
-  function planner(occs, iso) {
-    const HOUR = 48;
+  // their start and length (overlaps sit side by side); tap an empty half hour to add.
+  // Opens on 7am to 7pm, with the early and late hours behind a button each
+  const HOUR = 72;
+  function planner(occs, iso, today) {
     const allDay = occs.filter((o) => !o.item.time);
     const timed = occs.filter((o) => o.item.time).map((o) => {
       const s = o.dayIndex > 1 ? 0 : C.timeToMin(o.item.time);
-      const e = o.dayIndex > 1 ? 1440 : Math.min(1440, Math.max(s + C.durationOf(o.item), s + 30));
+      const e = o.dayIndex > 1 ? 1440 : Math.min(1440, Math.max(s + C.durationOf(o.item), s + 15));
       return { o, s, e };
     }).sort((a, b) => a.s - b.s || b.e - a.e);
 
@@ -870,22 +941,122 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       g.forEach((t) => { t.cols = cols.length; });
     });
 
+    const next = plan();
+    // (a later day of a multi-day event fills the whole day: that's no reason to stretch it)
+    const win = C.planWindow([...timed.filter((t) => t.o.dayIndex === 1), { s: next.start, e: next.start + next.length }], ui.early, ui.late);
+    const y = (min) => (min - win.from) / 60 * HOUR;
+
     let html = '<div class="planner">';
     html += `<div class="plan-allday" data-drop-day="${iso}" data-drop-allday>${allDay.map((o) => `<button class="event${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
           <span class="event-time">${timeLabel(o.item, o)}</span><span class="event-title">${esc(o.item.title)}</span></button>`).join('')}</div>`;
-    html += `<div class="plan-body" data-drop-plan="${iso}">`;
-    for (let h = 0; h < 24; h++) {
-      html += `<span class="plan-label" style="top:${h * HOUR}px">${C.fmtTime(h * 60)}</span><span class="plan-line" style="top:${h * HOUR}px"></span>`;
+    if (ui.early || win.from > 0) html += `<button class="link plan-more" type="button" data-hours="early" aria-expanded="${ui.early}">${ui.early ? 'Hide early hours' : `Show from midnight to ${C.fmtTime(win.from)}`}</button>`;
+    html += `<div class="plan-body" data-drop-plan="${iso}" data-from="${win.from}" data-to="${win.to}" style="height:${y(win.to)}px">`;
+    for (let m = win.from; m <= win.to; m += 60) {
+      html += `<span class="plan-label" style="top:${y(m)}px">${C.fmtTime(m)}</span><span class="plan-line" style="top:${y(m)}px"></span>`;
     }
-    for (let k = 0; k < 48; k++) {
-      html += `<button class="plan-slot" type="button" data-slot-day="${iso}" data-slot-time="${C.minToTime(k * 30)}" style="top:${k * HOUR / 2}px;height:${HOUR / 2}px" aria-label="Add at ${C.fmtTime(k * 30)}"></button>`;
+    for (let m = win.from; m < win.to; m += 30) {
+      html += `<button class="plan-slot" type="button" data-slot-time="${C.minToTime(m)}" style="top:${y(m)}px;height:${HOUR / 2}px" aria-label="Add at ${C.fmtTime(m)}"></button>`;
     }
+    html += `<div class="plan-next" style="top:${y(next.start)}px;height:${y(Math.min(1440, next.start + next.length)) - y(next.start)}px">Next: ${C.fmtTime(next.start)}</div>`;
     html += '<div class="plan-lanes">';
     timed.forEach((t) => {
-      html += `<button class="plan-ev${doneCls(t.o.item)}" type="button" data-type="${t.o.item.type}" data-id="${esc(t.o.item.id)}" style="top:${t.s / 60 * HOUR}px;height:${(t.e - t.s) / 60 * HOUR}px;left:${t.col / t.cols * 100}%;width:${100 / t.cols}%"><em>${timeLabel(t.o.item, t.o)}</em><span>${esc(t.o.item.title)}</span></button>`;
+      const s = Math.max(t.s, win.from);
+      const e = Math.min(t.e, win.to);
+      html += `<button class="plan-ev${doneCls(t.o.item)}${e - s <= 30 ? ' is-short' : ''}" type="button" data-type="${t.o.item.type}" data-id="${esc(t.o.item.id)}" style="top:${y(s)}px;height:${(e - s) / 60 * HOUR - 2}px;left:${t.col / t.cols * 100}%;width:${100 / t.cols}%"><em>${timeLabel(t.o.item, t.o)}</em><span>${esc(t.o.item.title)}</span></button>`;
     });
-    return `${html}</div></div></div>`;
+    html += '</div>';
+    if (iso === today) html += `<div class="plan-now"${nowStyle(win.from, win.to)}></div>`;
+    html += '</div>';
+    if (ui.late || win.to < 1440) html += `<button class="link plan-more is-late" type="button" data-hours="late" aria-expanded="${ui.late}">${ui.late ? 'Hide late hours' : `Show from ${C.fmtTime(win.to)} to midnight`}</button>`;
+    return `${html}</div>`;
   }
+  function nowStyle(from, to) {
+    const m = C.minutesOfDay(new Date());
+    return m < from || m > to ? ' hidden' : ` style="top:${(m - from) / 60 * HOUR}px"`;
+  }
+  // keep the "now" line moving
+  setInterval(() => {
+    const line = document.querySelector('.plan-now');
+    if (!line) return;
+    const { from, to } = line.parentNode.dataset;
+    const m = C.minutesOfDay(new Date());
+    line.hidden = m < Number(from) || m > Number(to);
+    line.style.top = `${(m - from) / 60 * HOUR}px`;
+  }, 30000);
+
+  // ── the Day view's "what's next" bar ───────────────────────────────────
+  const composer = $('composer');
+  // the start and length the bar would add right now
+  function plan() {
+    const items = store.all();
+    const last = draft.lastId && store.get(draft.lastId);
+    const after = last && last.date === draft.iso && C.isTimed(last) ? C.timeToMin(last.time) + C.durationOf(last) : null;
+    const start = draft.time != null ? draft.time : C.nextStart(items, draft.iso, after);
+    return { start, length: draft.length || C.defaultLength(items, draft.iso, start) };
+  }
+  function newDraft(iso, lastId) { draft = { iso, lastId, time: null, length: null, typed: '' }; }
+  function renderComposer(iso) {
+    if (draft.iso !== iso) newDraft(iso, null);
+    const { start, length } = plan();
+    $('comp-label').textContent = `What’s at ${C.fmtTime(start)}?`;
+    const value = C.minToTime(start);
+    if (composer.time.value !== value) composer.time.value = value;
+    const clash = store.all().find((it) => it.date === iso && C.isTimed(it) && C.isVisible(it)
+      && C.timeToMin(it.time) < start + length && C.timeToMin(it.time) + C.durationOf(it) > start);
+    $('comp-note').textContent = clash ? `Overlaps ${clash.title}` : `Ends ${C.fmtTime(start + length)}`;
+    $('comp-note').classList.toggle('is-warn', !!clash);
+    showLength(composer, length);
+  }
+  function showLength(root, min) {
+    root.querySelector('output').textContent = [min >= 60 ? `${Math.floor(min / 60)}h` : '', min % 60 ? `${min % 60}m` : ''].filter(Boolean).join(' ');
+    root.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.len) === min)));
+    root.querySelector('[data-step="-1"]').disabled = min <= 15;
+    root.querySelector('[data-step="1"]').disabled = min >= C.MAX_LENGTH;
+  }
+  // the length buttons, shared by the bar and the form
+  function wireLength(root, get, set) {
+    root.querySelector('[data-length]').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-len],[data-step]');
+      if (b) set(b.dataset.len ? Number(b.dataset.len) : C.stepDuration(get(), Number(b.dataset.step)));
+    });
+  }
+  wireLength(composer, () => plan().length, (min) => { draft.length = min; render(); });
+  // "7am gym for 2 hours" typed in full works too, unless it names another day
+  function readTitle() {
+    const raw = composer.title.value.trim();
+    const p = C.parseQuick(raw, C.atTime(draft.iso, 0).getTime(), { weekStart: WEEK_START });
+    const ok = p.title && p.time && p.date === draft.iso && !p.endDate && !p.travelMin;
+    return ok ? { title: p.title, time: C.timeToMin(p.time), length: p.durationMin } : { title: raw, time: null, length: null };
+  }
+  composer.title.addEventListener('input', () => {
+    const t = readTitle();
+    const typed = t.time == null ? '' : `${t.time}/${t.length}`;
+    if (typed === draft.typed) return;
+    draft.typed = typed;
+    draft.time = t.time;
+    draft.length = t.length;
+    render();
+  });
+  composer.time.addEventListener('change', () => {
+    draft.time = composer.time.value ? C.timeToMin(composer.time.value) : null;
+    render();
+  });
+  composer.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const { title } = readTitle();
+    composer.title.focus({ preventScroll: true });
+    if (!title) {
+      $('comp-note').textContent = 'Give it a name.';
+      $('comp-note').classList.add('is-warn');
+      return;
+    }
+    const { start, length } = plan();
+    composer.title.value = '';
+    const it = store.add({ title, date: draft.iso, time: C.minToTime(start), durationMin: length, type: 'personal' });
+    newDraft(draft.iso, it.id);
+    render();
+    toast(`Added “${title}”. Next: ${C.fmtTime(plan().start)}.`, () => store.remove(it.id));
+  });
 
   function cell(iso, byDay, today, label) {
     const occ = byDay.get(iso) || [];
@@ -971,8 +1142,23 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     if (tick) { toggleDone(tick); return; }
     const ev = e.target.closest('[data-id]');
     if (ev) { openForm(ev.dataset.id); return; }
-    const slot = e.target.closest('[data-slot-day]');
-    if (slot) { openForm(null, slot.dataset.slotDay, slot.dataset.slotTime); return; }
+    // an empty half hour moves the bar there, ready to type
+    const slot = e.target.closest('[data-slot-time]');
+    if (slot) {
+      draft.time = C.timeToMin(slot.dataset.slotTime);
+      render();
+      composer.title.focus({ preventScroll: true });
+      composer.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    const hours = e.target.closest('[data-hours]');
+    if (hours) {
+      const k = hours.dataset.hours;
+      ui[k] = !ui[k];
+      render();
+      $('cal').querySelector(`[data-hours="${k}"]`).focus({ preventScroll: true });
+      return;
+    }
     const day = e.target.closest('[data-day]');
     if (day) { openForm(null, day.dataset.day); return; }
     // in the small month cards, a day with events opens its week; an empty day adds one
@@ -1092,8 +1278,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const it = store.get(drag.id);
     if (hit && hit.dataset.dropPlan && it && !C.isMultiDay(it)) {
       const box = hit.getBoundingClientRect();
-      const q = Math.round(((y - drag.dy - box.top) / (box.height / 24)) * 4);
-      planMin = Math.min(1440 - 15, Math.max(0, q * 15));
+      const from = Number(hit.dataset.from);
+      const to = Number(hit.dataset.to);
+      const q = Math.round((from + ((y - drag.dy - box.top) / box.height) * (to - from)) / 15);
+      planMin = Math.min(to - 15, Math.max(from, q * 15));
     }
     setTarget(hit, planMin, it);
     // hold over ‹ or › to turn the page, again every 0.7 s
@@ -1122,10 +1310,9 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       drag.mark.className = 'plan-drop';
       el.appendChild(drag.mark);
     }
-    const hour = el.getBoundingClientRect().height / 24;
-    const len = Math.min(Math.max(30, it ? C.durationOf(it) : 60), 1440 - planMin);
-    drag.mark.style.top = `${(planMin / 60) * hour}px`;
-    drag.mark.style.height = `${(len / 60) * hour}px`;
+    const len = Math.min(Math.max(15, it ? C.durationOf(it) : 60), Number(el.dataset.to) - planMin);
+    drag.mark.style.top = `${(planMin - el.dataset.from) / 60 * HOUR}px`;
+    drag.mark.style.height = `${len / 60 * HOUR}px`;
     drag.mark.textContent = C.fmtTime(planMin);
   }
   // near the top or bottom edge, scroll so far-off days (and late hours) can be reached
@@ -1223,13 +1410,22 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   // ── add / edit form ────────────────────────────────────────────────────
   const dlg = $('dlg');
   const form = $('form');
-  function openForm(id, date, time) {
+  // a length only means something for a single day with a time
+  function showFormLength() {
+    $('length-row').hidden = !form.time.value || (!!form.endDate.value && form.endDate.value !== form.date.value);
+    showLength(form, ui.length);
+  }
+  wireLength(form, () => ui.length, (min) => { ui.length = min; showFormLength(); });
+  ['time', 'date', 'endDate'].forEach((k) => form[k].addEventListener('input', showFormLength));
+  function openForm(id, date) {
     const it = id ? store.get(id) : null;
     ui.editId = it ? it.id : null;
     form.title.value = it ? it.title : '';
     form.date.value = it ? it.date : (date || todayISO());
     form.endDate.value = (it && it.endDate) || '';
-    form.time.value = it ? (it.time || '') : (time || '');
+    form.time.value = (it && it.time) || '';
+    ui.length = it ? C.durationOf(it) : C.DEFAULT_DURATION;
+    showFormLength();
     form.type.value = it ? it.type : 'personal';
     $('dlg-title').textContent = it ? 'Edit event' : 'New event';
     $('delete').hidden = !it;
@@ -1249,11 +1445,15 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     if (endDate && endDate < date) { $('err').textContent = 'The end date is before the start date.'; return; }
     if (endDate === date) endDate = null;
     const fields = { title, date, endDate, time: form.time.value || null, type: form.type.value };
+    if (!$('length-row').hidden) fields.durationMin = ui.length;
     const cur = ui.editId && store.get(ui.editId);
     if (cur && form.done.checked) fields.status = 'done';
     else if (cur && isDone(cur)) fields.status = 'open';
     if (ui.editId) store.update(ui.editId, fields);
-    else store.add(fields);
+    else {
+      const added = store.add(fields);
+      if (added.time && added.date === draft.iso) newDraft(draft.iso, added.id);
+    }
     // if the event is outside what's on screen, jump there so you see it land
     const r = range();
     if (date < r.start || date > r.end) ui.anchor = date;
@@ -1271,7 +1471,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   dlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
   });
-  $('add-btn').addEventListener('click', () => openForm(null));
+  $('add-btn').addEventListener('click', () => openForm(null, view() === 'day' ? range().start : undefined));
 
   // ── toast ──────────────────────────────────────────────────────────────
   let toastTimer = 0;

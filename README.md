@@ -8,6 +8,15 @@ When the week or month you're looking at includes today, the list starts at toda
 days stay tucked behind **Show earlier days** at the top. The **Show all days** grid is
 unchanged.
 
+## Planning a day
+The **Day** view plans a day in order. Type what's first (it starts at 7am), pick how long
+(**15m**, **30m**, **1h**, or **−** / **+**) and tap **Add**. The next one picks up
+where that ends: gym at 7am for two hours, and it asks what's at 9am. It skips anything already
+booked. Typing it all, like `7am gym for 2 hours`, works too.
+
+The planner shows 7am to 7pm, and stretches if something falls outside that. Buttons above and
+below it open the rest of the day. Tap an empty time to jump there, or tap an event to change it.
+
 ## Moving events
 Drag an event to another day: with a mouse, press and move it; on a phone, press and hold,
 then move. Drop it on a day, or on an hour in the Day view to change its time. While
