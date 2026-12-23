@@ -47,16 +47,18 @@ and tap **Done**. A done event syncs like any other change, and Mission Possible
 Pro's **Coming up** stops showing it.
 
 ## To-dos from Mission Possible
-In Mission Possible Pro and Plus every to-do has **Add to day planner**. It lands here today at the
-next free half hour, as a normal event you can move or change. Tick it off here and it's done there;
-finish it there and it's crossed out here. Un-tick it here and the to-do comes back.
+In Mission Possible Pro every to-do has **Add to day planner**: pick a day, a time (or the next free
+one) and how long. It lands here as a normal event you can move or change. Tick it off here and it's
+done there; finish it there and it's crossed out here. Un-tick it here and the to-do comes back.
 
-The link is `link.js`. The to-do apps load `core.js`, `sync.js` and `link.js` from `../calendar/`,
-and each to-do only remembers its event's id. Another to-do app on the same site can join in:
+The link is `link.js`. Pro loads `core.js`, `sync.js` and `link.js` from `../calendar/`, and each
+to-do only remembers its event's id. Another to-do app on the same site can join in:
 
 ```js
 const planner = EzycalLink.open({ onChange: () => { /* events changed: compare isDone() */ } });
 const { id, undo } = planner.plan('Buy a lamp'); // today, next free half hour; keep the id
+planner.plan('Buy a lamp', id, { day: '2026-10-02', time: '14:00', length: 60 }); // moves it there
+planner.place(id, { length: 60 }); // where it would go, and what's already on then
 planner.when(id);          // "2:15pm", or null when it isn't planned
 planner.isDone(id);        // ticked off in Ezycal?
 planner.setDone(id, true); // done in the to-do app

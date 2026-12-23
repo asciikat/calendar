@@ -675,7 +675,31 @@ test('a to-do goes in the day planner at the next free time from now', () => {
 });
 test('a to-do for another day is planned from 7am that day', () => {
   const { todo } = linked();
-  eq(todo.when(todo.plan('Gym', null, '2026-10-02').id), 'Tomorrow 7am');
+  eq(todo.when(todo.plan('Gym', null, { day: '2026-10-02' }).id), 'Tomorrow 7am');
+});
+test('a to-do can ask for a day, a time and a length', () => {
+  const { cal, todo } = linked();
+  const p = todo.plan('Gym', null, { day: '2026-10-05', time: '14:00', length: 120 });
+  cal.refresh();
+  eq(pick(cal.get(p.id), ['date', 'time', 'durationMin']), { date: '2026-10-05', time: '14:00', durationMin: 120 });
+  // changing it moves the same event, and undo puts it back where it was
+  const again = todo.plan('Gym', p.id, { time: null });
+  eq(again.id, p.id);
+  eq(todo.when(p.id), 'Today');
+  again.undo();
+  eq(pick(todo.get(p.id), ['date', 'time', 'durationMin']), { date: '2026-10-05', time: '14:00', durationMin: 120 });
+});
+test('place says where a to-do would go, and what is already on', () => {
+  const { cal, todo } = linked();
+  cal.add({ title: 'Meeting', date: '2026-10-02', time: '07:30', durationMin: 60 });
+  eq(todo.place(null, { day: '2026-10-02' }), { date: '2026-10-02', time: '07:00', durationMin: 30, clash: [] });
+  eq(todo.place(null, { day: '2026-10-02', length: 60 }).time, '08:30');
+  eq(todo.place(null, { day: '2026-10-02', time: '08:00', length: 15 }).clash, ['Meeting']);
+  eq(todo.place(null, { day: '2026-10-02', time: '08:30' }).clash, []);
+  eq(todo.place(null, { day: '2026-09-01' }).date, '2026-10-01', 'a day gone by means today');
+  eq(todo.place(null, { time: '23:30', length: 120 }).durationMin, 30, 'stops at midnight');
+  const { id } = todo.plan('Gym', null, { day: '2026-10-03', time: '09:00' });
+  eq(todo.place(id, { day: '2026-10-03', time: '09:00' }).clash, [], 'never clashes with itself');
 });
 test('undoing a plan takes it back out', () => {
   const { cal, todo } = linked();

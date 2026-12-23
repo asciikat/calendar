@@ -1,12 +1,12 @@
-/* The way into Ezycal for the to-do apps (Mission Possible Pro and Plus). They load core.js,
-   sync.js and this from ../calendar/, so there's one copy of it all. A to-do put in the day
+/* The way into Ezycal for a to-do app (Mission Possible Pro). It loads core.js, sync.js
+   and this from ../calendar/, so there's one copy of it all. A to-do put in the day
    planner is an ordinary event; the to-do only remembers the event's id. "Done" is read from
    and written to that event, which is what keeps both apps saying the same thing. */
 (function () {
   'use strict';
   const C = window.EasyCore;
   const STORE_KEY = 'easycal.simple.v1'; // the events index.html shows
-  const LENGTH = 30; // minutes a to-do gets in the planner, less only if the day has no gap that long
+  const LENGTH = 30; // minutes a to-do gets in the planner unless it asks for more or less
 
   // opts.onChange runs when events changed anywhere but here: in Ezycal, or on another device
   function open(opts) {
@@ -30,8 +30,34 @@
       return it && C.isVisible(it) ? it : null;
     }
 
+    // Where a to-do would go. o.day is a date (today if left out or gone by), o.time is "14:00",
+    // null for no set time, or left out for the next free time: from now today, from 7am any other
+    // day. o.length is in minutes. `clash` names what's already on then
+    function place(id, o) {
+      const { day, time, length = LENGTH } = o || {};
+      const now = today();
+      const date = C.isISO(day) && day > now ? day : now;
+      if (time === null) return { date, time: null, durationMin: null, clash: [] };
+      const others = store.all().filter((it) => it.id !== id);
+      let start = C.timeToMin(time);
+      let durationMin = length;
+      if (start == null) {
+        const from = date === now ? Math.max(C.DAY_START, C.minutesOfDay(new Date(clock()))) : C.DAY_START;
+        start = C.findSlot(others, date, length, from, 1440);
+        if (start == null) { // no gap that long left: take a shorter one
+          start = C.nextStart(others, date, null, from);
+          durationMin = Math.min(length, C.defaultLength(others, date, start));
+        }
+      }
+      durationMin = Math.min(durationMin, 1440 - start);
+      const clash = others.filter((it) => C.isTimed(it) && it.date === date
+        && C.timeToMin(it.time) < start + durationMin && C.timeToMin(it.time) + C.durationOf(it) > start);
+      return { date, time: C.minToTime(start), durationMin, clash: clash.map((it) => it.title) };
+    }
+
     return {
       get,
+      place(id, o) { store.refresh(); return place(id, o); },
       // "2:15pm", "Tomorrow 7am", "Fri 2 Oct 9am". Null when it isn't planned, it's done, or
       // its day has gone by without it: then it can be planned again
       when(id) {
@@ -40,22 +66,13 @@
         const time = it.time ? C.fmtTime(C.timeToMin(it.time)) : '';
         return it.date === today() && time ? time : [C.fmtDay(it.date, today()), time].filter(Boolean).join(' ');
       },
-      // put a to-do in the day planner at the next free half hour: from now today, from 7am any other
-      // day. One that was planned before moves there instead of being added twice. Returns the
-      // event's id and how to undo it
-      plan(title, id, day) {
+      // put a to-do in the day planner, where place() says. One that was planned before moves
+      // there instead of being added twice. Returns the event's id and how to undo it
+      plan(title, id, o) {
         store.refresh();
-        const now = new Date(clock());
-        const date = day && day > today() ? day : today();
         const old = get(id);
-        const others = store.all().filter((it) => !old || it.id !== old.id);
-        const from = date === today() ? Math.max(C.DAY_START, C.minutesOfDay(now)) : C.DAY_START;
-        const slot = C.findSlot(others, date, LENGTH, from, 1440);
-        const start = slot != null ? slot : C.nextStart(others, date, null, from); // the day's nearly full
-        const fields = {
-          date, endDate: null, time: C.minToTime(start), status: 'open',
-          durationMin: Math.min(LENGTH, C.defaultLength(others, date, start)),
-        };
+        const { date, time, durationMin } = place(id, o);
+        const fields = { date, endDate: null, time, durationMin, status: 'open' };
         if (old) {
           store.update(old.id, fields);
           const back = Object.fromEntries(Object.keys(fields).map((k) => [k, old[k]]));
