@@ -36,6 +36,32 @@ can undo it. Tap the check again to un-tick it. In the **Show all days** grids, 
 and tap **Done**. A done event syncs like any other change, and Mission Possible
 Pro's **Coming up** stops showing it.
 
+## To-dos from Mission Possible Pro
+Every job on Mission Possible Pro's Now, Now now, Not now and Lock up lists has an **Add to
+Ezycal** button. It opens a sheet of big buttons: **Today**, **Tomorrow** or **Pick a day**, then
+the day planner part (**Next free time**, **Pick a time** or **No time**) and **How long?**. The job
+lands on Ezycal as a **task**, with the same title.
+
+The two stay in step:
+
+- **Tick the job off in Pro** and its event here is crossed out.
+- **Tick the event off here** and the job is finished in Pro, exactly as if it had been tapped
+  there (it pays and counts as a win). If the job was on Not now it moves to Now first.
+- Picking **Add to Ezycal** again on a job that is already here moves the one event; it never adds a
+  second copy. Moving the job between Pro's lists keeps the link.
+- Un-ticking an event here does not bring a finished job back, and dropping a job or moving it
+  to Notes or Sahara leaves its event where it is.
+
+How it works, for anyone changing it: each app only ever writes its own data. Pro leaves a note
+in `localStorage` under `mplink.cal.<time><random>` (`{k:'add', todo, title, date, time|null,
+slot:'next'|null, durationMin|null}` or `{k:'done', todo}`). Ezycal reads and deletes the notes on
+load, on a `storage` event and when the tab becomes visible again, and makes the event
+`td-<todo>` with `todoId: <todo>`, so two open Ezycal windows can't both add it. Pro reads Ezycal's
+saved events and finishes any job whose link matches an event that is done. That works across
+devices too, because it follows the synced events and not the note. When another Ezycal window
+saves, `store.refresh()` takes in what it changed (newest copy wins) so this window's next save
+doesn't wipe it out.
+
 ## Sahara skin
 Open Ezycal with `?theme=sahara` (e.g. `index.html?theme=sahara`, or `?embed=1&theme=sahara`
 inside another app) and it wears the Sahara app's look: night purple, a dotted background,

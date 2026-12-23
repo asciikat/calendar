@@ -165,6 +165,8 @@
     };
     // an undated task can't be "slipped"; it just waits on the shelf
     if (!it.date && it.status === 'slipped') it.status = 'open';
+    // the link code of the Mission Possible to-do this came from (only set when there is one)
+    if (typeof src.todoId === 'string' && src.todoId.trim()) it.todoId = src.todoId.trim().slice(0, 60);
     return it;
   }
   function itemEndDate(it) { return it.endDate && it.endDate > it.date ? it.endDate : it.date; }
@@ -786,6 +788,44 @@
         if (done.length) commit({ type: 'update', ids: done });
         return done.length;
       },
+      // ── to-dos from Mission Possible ──
+      // A to-do put on the calendar has one item, whose id is made from the to-do's link
+      // code. Two Ezycal windows applying the same request therefore land on the same item
+      // (the newest copy wins when they sync) instead of making two.
+      linkedId(todoId) { return `td-${todoId}`; },
+      linked(todoId) {
+        const it = state.items[`td-${todoId}`];
+        return it && !it.deleted ? it : null;
+      },
+      // add it, or move it if it's already there; either way it is open again
+      addLinked(todoId, fields) {
+        const id = `td-${todoId}`;
+        const cur = state.items[id];
+        const t = stamp(cur ? cur.updatedAt : 0);
+        const it = normalizeItem({
+          type: 'task',
+          ...(cur || {}),
+          ...fields,
+          id,
+          todoId,
+          endDate: null,
+          status: 'open',
+          deleted: false,
+          createdAt: cur ? cur.createdAt : t,
+          updatedAt: t,
+        });
+        state.items[id] = it;
+        commit({ type: cur && !cur.deleted ? 'update' : 'add', ids: [id] });
+        return it;
+      },
+      // the to-do was ticked off on the board: cross it out here
+      doneLinked(todoId) {
+        const cur = state.items[`td-${todoId}`];
+        if (!cur || cur.deleted || cur.status === 'done') return false;
+        state.items[cur.id] = normalizeItem({ ...cur, status: 'done', updatedAt: stamp(cur.updatedAt) });
+        commit({ type: 'update', ids: [cur.id] });
+        return true;
+      },
       remove(id) {
         const cur = state.items[id];
         if (!cur || cur.deleted) return false;
@@ -835,6 +875,19 @@
       reload() {
         state = load();
         emit({ type: 'reload' });
+      },
+      // Another window of Ezycal saved: take in what it changed (the newest copy of each event
+      // wins), so this window's next save can't wipe it out. Nothing is written here.
+      refresh() {
+        if (!storage) return false;
+        let data = null;
+        try { data = JSON.parse(storage.getItem(key)); } catch (e) { return false; }
+        if (!data || typeof data !== 'object') return false;
+        const list = Array.isArray(data.items) ? data.items : Object.values(data.items || {});
+        const r = mergeItems(state.items, list);
+        if (!r.added && !r.updated) return false;
+        emit({ type: 'reload' });
+        return true;
       },
       canSave() { return saveOk; },
       subscribe(fn) {
