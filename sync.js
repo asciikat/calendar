@@ -17,6 +17,7 @@
 
   // Keep a store and its cloud document the same until the returned function is called.
   // Ezycal uses it below; the to-do apps use it through link.js, with their own sign-in.
+  // setStatus(text, wrong): wrong is true when it isn't syncing and says why.
   function connect({ store, docRef, setStatus = () => {}, toast = () => {}, who = 'your account' }) {
     const deviceId = Math.random().toString(36).slice(2, 10); // per open page, to ignore our own echoes
     let unsub = null, stopped = false;
@@ -56,14 +57,14 @@
         setStatus('Synced · ' + who);
       } catch (e) {
         seen = [];
-        setStatus("Sync failed · it'll retry on your next change");
+        setStatus("Sync failed · it'll retry on your next change", true);
       }
     }
 
     async function start() {
       setStatus('Syncing…');
       const slow = setTimeout(() => {
-        if (!ready && !stopped) setStatus('Still connecting · if this stays, allow this site in your ad or tracker blocker');
+        if (!ready && !stopped) setStatus('Still connecting · if this stays, allow this site in your ad or tracker blocker', true);
       }, 15000);
       try {
         const snap = await docRef.get();
@@ -79,7 +80,7 @@
           const items = parse(v);
           if (!items || v.device === deviceId) return;
           apply(items, false);
-        }, () => setStatus('Sync paused · reload to reconnect'));
+        }, () => setStatus('Sync paused · reload to reconnect', true));
       } catch (e) {
         clearTimeout(slow);
         ready = false;
@@ -90,7 +91,7 @@
           ? 'Sync blocked · add the calendar rule in Firestore (see README)'
           : code === 'unavailable'
             ? "Can't reach the database · check your connection or ad blocker, then reload"
-            : 'Sync failed (' + code + ') · reload to try again');
+            : 'Sync failed (' + code + ') · reload to try again', true);
       }
     }
     // A change made in another window is that window's to send. If it was closed too soon, this one does.

@@ -1813,6 +1813,24 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+
+  // Left open for days, this page would stay on the version it started with. So when it's come
+  // back to and the site has a newer one, load it, unless something is half done.
+  // when the site was last updated, or null with no signal
+  const siteVersion = () => fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })
+    .then((res) => (res.ok ? res.headers.get('last-modified') : null)).catch(() => null);
+  const loadedVersion = siteVersion();
+  let lookedAt = Date.now();
+  async function getNewest() {
+    if (document.hidden || Date.now() - lookedAt < 60000) return;
+    lookedAt = Date.now();
+    const newest = await siteVersion();
+    if (!newest || newest === await loadedVersion) return;
+    if ($('dlg').open || composer.title.value || press || drag || document.fullscreenElement) return;
+    location.reload();
+  }
+  document.addEventListener('visibilitychange', getNewest);
+  window.addEventListener('focus', getNewest);
 })();
 </script>
 </body>

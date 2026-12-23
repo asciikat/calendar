@@ -755,3 +755,33 @@ test('taking a to-do out leaves done events alone', () => {
   ok(!todo.remove(a.id));
   ok(todo.isDone(a.id));
 });
+test('today\'s events are there for the to-do list, one-day ones that aren\'t done', () => {
+  const { t, cal, todo } = linked();
+  const late = cal.add({ title: 'Dinner', date: '2026-10-01', time: '18:00' });
+  const early = cal.add({ title: 'Dentist', date: '2026-10-01', time: '07:00' });
+  const allDay = cal.add({ title: 'Pay rent', date: '2026-10-01' });
+  cal.add({ title: 'Holiday', date: '2026-09-30', endDate: '2026-10-04' });
+  cal.add({ title: 'Away', date: '2026-10-01', endDate: '2026-10-04' });
+  cal.add({ title: 'Gym', date: '2026-10-02', time: '09:00' });
+  cal.add({ title: 'Someday' });
+  todo.place(null); // any look at the calendar picks them up
+  eq(todo.dueToday().map((it) => it.title).sort(), ['Dentist', 'Dinner', 'Pay rent']);
+  cal.update(early.id, { status: 'done' });
+  cal.remove(late.id);
+  cal.update(allDay.id, { date: '2026-10-02' });
+  todo.place(null);
+  eq(todo.dueToday(), []);
+  t.now = at(9, 5, 2);
+  eq(todo.dueToday().map((it) => it.title).sort(), ['Gym', 'Pay rent']);
+});
+test('an event that was deleted is told apart from one not heard of yet', () => {
+  const { cal, todo } = linked();
+  const ev = cal.add({ title: 'Dentist', date: '2026-10-01' });
+  todo.place(null);
+  ok(!todo.isRemoved(ev.id));
+  cal.remove(ev.id);
+  todo.place(null);
+  ok(todo.isRemoved(ev.id));
+  ok(!todo.isRemoved('no-such-event'));
+  ok(!todo.isRemoved(null));
+});

@@ -46,8 +46,12 @@ can undo it. Tap the check again to un-tick it. In the **Show all days** grids, 
 and tap **Done**. A done event syncs like any other change, and Mission Possible
 Pro's **Coming up** stops showing it.
 
-## To-dos from Mission Possible
-In Mission Possible Pro every to-do has **Add to day planner**: pick a day, a time (or the next free
+## Mission Possible and Ezycal keep in step
+**Whatever's on today here is on the Now list in Mission Possible Pro**, with its time. Tick it off in
+either one. Change it, move it to another day or delete it here, and the list follows. Things that
+run over several days stay in the calendar only.
+
+The other way round, in Mission Possible Pro every to-do has **Add to day planner**: pick a day, a time (or the next free
 one) and how long. It lands here as a normal event you can move or change. Tick it off here and it's
 done there; finish it there and it's crossed out here. Un-tick it here and the to-do comes back.
 
@@ -63,7 +67,10 @@ planner.when(id);          // "2:15pm", or null when it isn't planned
 planner.isDone(id);        // ticked off in Ezycal?
 planner.setDone(id, true); // done in the to-do app
 planner.remove(id);        // take it out (planner.restore(id) puts it back)
-planner.connect(docRef);   // calendar/{uid} in Firestore, so other devices hear about it
+planner.dueToday();        // today's one-day events that aren't ticked off, to show as to-dos
+planner.isRemoved(id);     // deleted in Ezycal? (false if this device hasn't heard of it yet)
+planner.connect(docRef, (text, wrong) => {}); // calendar/{uid} in Firestore, so other devices hear
+                           // about it; the function hears how the sync is going
 ```
 
 ## Sahara skin
@@ -72,6 +79,10 @@ inside another app) and it wears the Sahara app's look: night purple, a dotted b
 chunky borders with hard shadows and a pixel font for headings. It's the same calendar with the
 same events and sync; only the look changes. Mission Possible Pro's Sahara section shows Ezycal
 this way. Without the parameter Ezycal looks exactly as before.
+
+## Always the newest version
+Left open for days, Ezycal checks for a newer version when you come back to it and loads it, unless
+you're part way through adding something.
 
 ## Data
 Saved in this browser. Two windows of Ezycal open at once share their changes straight away, so
