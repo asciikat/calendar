@@ -64,6 +64,17 @@
     return {
       get,
       newName,
+      // What's on today and not ticked off yet, for a to-do list to show. Things that run over
+      // several days (a holiday) aren't something to tick off, so they stay in the calendar.
+      dueToday() {
+        const iso = today();
+        return store.all().filter((it) => it.date === iso && C.isVisible(it) && !C.isMultiDay(it) && !isDone(it)).sort(C.compareItems);
+      },
+      // Deleted in Ezycal? False for an event this device simply hasn't heard about yet.
+      isRemoved(id) {
+        const it = id ? store.exportData().items.find((x) => x.id === id) : null;
+        return !!it && !C.isVisible(it);
+      },
       place(id, o) { store.refresh(); return place(id, o); },
       // "2:15pm", "Tomorrow 7am", "Fri 2 Oct 9am". Null when it isn't planned, it's done, or
       // its day has gone by without it: then it can be planned again
@@ -110,10 +121,10 @@
       },
       restore(id) { return store.restore(id); },
       // the signed-in person's calendar document, so it reaches their other devices without
-      // Ezycal being open here. Null when they sign out
-      connect(docRef) {
+      // Ezycal being open here. Null when they sign out. setStatus(text, wrong) hears how it's going
+      connect(docRef, setStatus) {
         if (disconnect) disconnect();
-        disconnect = docRef && window.EasySync ? window.EasySync.connect({ store, docRef }) : null;
+        disconnect = docRef && window.EasySync ? window.EasySync.connect({ store, docRef, setStatus }) : null;
       },
     };
   }
