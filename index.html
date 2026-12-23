@@ -1803,10 +1803,67 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   if ('ResizeObserver' in window) new ResizeObserver(paintSky).observe(document.querySelector('.hero'));
   else paintSky();
 
+  // ── to-dos from Mission Possible ───────────────────────────────────────
+  // Mission Possible Pro asks for a to-do to go on the calendar (or to be crossed out) by
+  // leaving a small note in this browser's storage, one key per note: "mplink.cal.<id>".
+  // Only Ezycal ever writes to Ezycal's events, so the other app can't overwrite anything
+  // here, and Ezycal's own sync still sees every change. Ticking a linked event off here is
+  // read by Mission Possible straight from the saved events (the `todoId` on the item).
+  const LINK_PREFIX = 'mplink.cal.';
+  function placeLinked(msg) {
+    const code = typeof msg.todo === 'string' ? msg.todo.trim().slice(0, 60) : '';
+    if (!code) return;
+    if (msg.k === 'done') { store.doneLinked(code); return; }
+    if (msg.k !== 'add') return;
+    const date = C.isISO(msg.date) ? msg.date : todayISO();
+    const own = store.linkedId(code);
+    let time = C.isTime(msg.time) ? msg.time : null;
+    const length = Number(msg.durationMin) > 0 ? Number(msg.durationMin) : 30;
+    if (!time && msg.slot === 'next') {
+      // "next free time": the first gap that fits, on the planner's hours if there is one,
+      // never in the past today, and not counting this to-do's own old spot
+      const now = new Date();
+      const from = date === todayISO()
+        ? Math.max(C.DAY_START, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15)
+        : C.DAY_START;
+      const items = store.all();
+      let slot = C.findSlot(items, date, length, from, C.DAY_END, own);
+      if (slot == null) slot = C.findSlot(items, date, length, from, 1440, own);
+      if (slot != null) time = C.minToTime(slot);
+    }
+    store.addLinked(code, {
+      title: msg.title,
+      date,
+      time,
+      durationMin: time ? length : null,
+    });
+  }
+  function drainLinks() {
+    if (!storage) return;
+    const keys = [];
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (k && k.startsWith(LINK_PREFIX)) keys.push(k);
+    }
+    keys.sort(); // the ids start with the time, so this is the order they were sent
+    for (const k of keys) {
+      let msg = null;
+      try { msg = JSON.parse(storage.getItem(k)); } catch (e) { msg = null; }
+      try { storage.removeItem(k); } catch (e) { /* leave it; it is applied the same way next time */ }
+      if (msg && typeof msg === 'object') placeLinked(msg);
+    }
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'easycal.simple.v1') store.refresh(); // another Ezycal window saved
+    if (e.key === null || (e.key && e.key.startsWith(LINK_PREFIX))) drainLinks();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) drainLinks(); });
+
   render();
   if (window.EasySync) {
     EasySync.attach({ store, toast, box: $('sync-box'), statusEl: $('sync-status'), btn: $('sync-btn') });
   }
+  drainLinks();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

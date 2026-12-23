@@ -605,3 +605,87 @@ test('planWindow: 7am to 7pm, stretched only when needed', () => {
   eq(C.planWindow([{ s: 390, e: 450 }, { s: 1170, e: 1215 }]), { from: 360, to: 1260 });
   eq(C.planWindow([{ s: 1380, e: 1500 }]), { from: 420, to: 1440 });
 });
+
+// ── to-dos from Mission Possible ──
+test('normalizeItem keeps a to-do link code, and only when there is one', () => {
+  eq(C.normalizeItem({ id: 'a', title: 'A', todoId: ' jx1 ' }).todoId, 'jx1');
+  eq('todoId' in C.normalizeItem({ id: 'b', title: 'B' }), false);
+  eq('todoId' in C.normalizeItem({ id: 'c', title: 'C', todoId: 5 }), false);
+  eq(C.normalizeItem({ id: 'd', title: 'D', todoId: 'x'.repeat(100) }).todoId.length, 60);
+});
+test('addLinked makes one item per code, and adding again moves it and opens it', () => {
+  const s = C.createStore({ storage: fakeStorage() });
+  const a = s.addLinked('jx1', { title: 'Call the dentist', date: '2026-10-02', time: '15:00', durationMin: 30 });
+  eq([a.id, a.todoId, a.status, a.type], ['td-jx1', 'jx1', 'open', 'task']);
+  eq(s.all().length, 1);
+  s.update('td-jx1', { status: 'done' });
+  const b = s.addLinked('jx1', { title: 'Call the dentist', date: '2026-10-03', time: null, durationMin: null });
+  eq(s.all().length, 1);
+  eq([b.date, b.time, b.status, b.createdAt], ['2026-10-03', null, 'open', a.createdAt]);
+  eq(s.linked('jx1').id, 'td-jx1');
+  eq(s.linked('nope'), null);
+});
+test('addLinked brings back a to-do that was deleted from the calendar', () => {
+  const s = C.createStore({ storage: fakeStorage() });
+  s.addLinked('jx2', { title: 'Post the form', date: '2026-10-02' });
+  s.remove('td-jx2');
+  eq(s.linked('jx2'), null);
+  s.addLinked('jx2', { title: 'Post the form', date: '2026-10-04' });
+  eq(s.linked('jx2').date, '2026-10-04');
+});
+test('doneLinked crosses the item out once, and only for a linked item', () => {
+  const s = C.createStore({ storage: fakeStorage() });
+  s.addLinked('jx3', { title: 'Water the plants', date: '2026-10-02', time: '09:00', durationMin: 15 });
+  s.add({ title: 'Unrelated', date: '2026-10-02' });
+  eq(s.doneLinked('jx3'), true);
+  eq(s.linked('jx3').status, 'done');
+  eq(s.doneLinked('jx3'), false);
+  eq(s.doneLinked('missing'), false);
+  eq(s.all().filter((it) => it.status === 'done').length, 1);
+});
+test('a linked item keeps its link through saving, loading and a backup merge', () => {
+  const storage = fakeStorage();
+  const s = C.createStore({ storage });
+  s.addLinked('jx4', { title: 'Book the car in', date: '2026-10-02' });
+  eq(C.createStore({ storage }).linked('jx4').todoId, 'jx4');
+  const other = C.createStore({ storage: fakeStorage() });
+  other.importData(s.exportData());
+  eq(other.linked('jx4').title, 'Book the car in');
+});
+test('findSlot can skip a to-do\'s own old spot when it is moved', () => {
+  const d = '2026-10-01';
+  const mine = item({ id: 'td-jx5', title: 'Mine', date: d, time: '09:00', durationMin: 30 });
+  eq(C.findSlot([mine], d, 30, 540, 1140), 570);
+  eq(C.findSlot([mine], d, 30, 540, 1140, 'td-jx5'), 540);
+});
+test('refresh takes in what another window saved, so the next save keeps it', () => {
+  const storage = fakeStorage();
+  const a = C.createStore({ storage });
+  const b = C.createStore({ storage });
+  a.add({ title: 'From window A', date: '2026-10-02' });
+  eq(b.all().length, 0); // b has not heard yet
+  eq(b.refresh(), true);
+  eq(b.all().map((i) => i.title), ['From window A']);
+  b.add({ title: 'From window B', date: '2026-10-02' }); // saves everything b now knows
+  eq(C.createStore({ storage }).all().length, 2);
+  eq(b.refresh(), false); // nothing new
+});
+test('refresh keeps the newest copy and honours deletes', () => {
+  const storage = fakeStorage();
+  let t = 1000;
+  const a = C.createStore({ storage, now: () => t });
+  const x = a.add({ title: 'Shared', date: '2026-10-02' });
+  const b = C.createStore({ storage, now: () => t });
+  t = 2000;
+  a.update(x.id, { title: 'Shared, edited' });
+  eq(b.refresh(), true);
+  eq(b.get(x.id).title, 'Shared, edited');
+  t = 3000;
+  a.remove(x.id);
+  b.refresh();
+  eq(b.get(x.id), null);
+});
+test('refresh survives blocked or empty storage', () => {
+  eq(C.createStore({ storage: null }).refresh(), false);
+  eq(C.createStore({ storage: fakeStorage() }).refresh(), false);
+});
