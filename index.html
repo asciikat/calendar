@@ -1399,32 +1399,36 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     });
   }
 
-  // Tap an empty bit of the screen to close full screen: Ezycal's own, or the to-do app's window
-  // it's open in (that app is told, and closes it). Buttons, events, days and boxes don't count, and
-  // nor does a near miss, a drag, a scroll or a long press. With the phone's keyboard up, or
-  // something half typed, the first tap only leaves the box.
-  const IN_USE = 'a, button, input, select, textarea, label, form, dialog, [role="button"], [data-id], [data-day], [data-mini], [data-open-month], .toast, .drop-dock';
-  const inUse = (el) => !!el && !!el.closest(IN_USE);
-  let tapDown = null;
-  let usedAt = -Infinity;
-  document.addEventListener('pointerdown', (e) => {
-    const { target: t, clientX: x, clientY: y, timeStamp: at } = e;
-    tapDown = null;
-    if (inUse(t)) { usedAt = at; return; }
-    if (!e.isPrimary || e.button || at - usedAt < 500 || String(getSelection())) return;
-    const box = document.activeElement;
-    if (box && box.matches('input') && (e.pointerType !== 'mouse' || box.value)) return;
-    if ([[0, -12], [12, 0], [0, 12], [-12, 0]].some(([dx, dy]) => inUse(document.elementFromPoint(x + dx, y + dy)))) return;
-    if (t.clientWidth && x >= t.getBoundingClientRect().left + t.clientLeft + t.clientWidth) return; // the scrollbar
-    tapDown = { x, y, at };
-  }, true);
-  document.addEventListener('click', (e) => {
-    const d = tapDown;
-    tapDown = null;
-    if (!d || inUse(e.target) || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 10 || e.timeStamp - d.at >= 600 || String(getSelection())) return;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (window.parent !== window) window.parent.postMessage({ source: 'easycal', type: 'empty-tap' }, location.origin);
-  });
+  // Open in Mission Possible Pro's window, a tap or click anywhere closes it, unless it's on something
+  // you can use (a button, an event, a day, a box): that app is told, and closes it. A drag, or the
+  // second half of a double-click, doesn't count. On a touch screen nor does a long press, and with
+  // the keyboard up or text selected the first tap only puts that away.
+  if (window.parent !== window) {
+    const IN_USE = 'a, button, input, select, textarea, label, dialog, [role="button"], [data-id], [data-day], [data-slot-time], [data-mini], [data-open-month], .toast, .drop-dock';
+    const NO_KEYBOARD = '[type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"]';
+    const inUse = (el) => !!el && !!el.closest(IN_USE);
+    let down = null;
+    let used = null; // the last thing used: where and when
+    document.addEventListener('pointerdown', (e) => {
+      const { target: t, clientX: x, clientY: y, timeStamp: at } = e;
+      const touch = e.pointerType !== 'mouse';
+      down = null;
+      if (inUse(t)) { used = { x, y, at }; return; }
+      if (!e.isPrimary || e.button || (used && at - used.at < 500 && Math.hypot(x - used.x, y - used.y) < 30)) return;
+      if (t.clientWidth && x >= t.getBoundingClientRect().left + t.clientLeft + t.clientWidth) return; // the scrollbar
+      const box = document.activeElement;
+      const typing = touch && !!box && box.matches('textarea, input') && !box.matches(NO_KEYBOARD);
+      down = { x, y, at, touch, box: typing ? box : null, picked: touch && !!String(getSelection()) };
+    }, true);
+    document.addEventListener('click', (e) => {
+      const d = down;
+      down = null;
+      if (!d || inUse(e.target) || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= (d.touch ? 24 : 10) || (d.touch && e.timeStamp - d.at >= 600)) return;
+      if (d.box) d.box.blur();
+      if (d.picked) getSelection().removeAllRanges();
+      if (!d.box && !d.picked) window.parent.postMessage({ source: 'easycal', type: 'empty-tap' }, location.origin);
+    });
+  }
 
   // ── drag an event to another day ───────────────────────────────────────
   // Mouse: press and move. Touch: press and hold, then move (a quick swipe still scrolls).
