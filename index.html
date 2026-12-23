@@ -899,7 +899,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     localStorage.removeItem('__probe');
     storage = localStorage;
   } catch (e) { storage = null; }
-  const store = C.createStore({ storage, key: 'easycal.simple.v1' });
+  const STORE_KEY = 'easycal.simple.v1'; // link.js opens the same one for the to-do apps
+  const store = C.createStore({ storage, key: STORE_KEY });
 
   const VIEW_KEYS = ['day', 'week', 'week2', 'month', 'month3', 'month6', 'year'];
   const PERIOD = { day: 'today', week: 'this week', week2: 'these two weeks', month: 'this month', month3: 'these three months', month6: 'these six months', year: 'this year' };
@@ -1130,7 +1131,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     if (newDay || (view() === 'day' && ui.anchor === today)) render();
   }
   setInterval(tick, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { store.refresh(); tick(); } });
 
   // ── the Day view's "what's next" bar ───────────────────────────────────
   const composer = $('composer');
@@ -1379,6 +1380,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     store.setSettings(view() === 'day' ? { justOn: !s.justOn } : { full: !s.full });
   });
   store.subscribe(render);
+  // Ezycal open in another window, or a to-do app adding to the planner or ticking something off
+  window.addEventListener('storage', (e) => { if (e.key === STORE_KEY) store.refresh(); });
 
   // full screen: hidden where the browser can't do it (e.g. iPhone Safari)
   const fsBtn = $('fullscreen');

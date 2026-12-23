@@ -605,3 +605,116 @@ test('planWindow: 7am to 7pm, stretched only when needed', () => {
   eq(C.planWindow([{ s: 390, e: 450 }, { s: 1170, e: 1215 }]), { from: 360, to: 1260 });
   eq(C.planWindow([{ s: 1380, e: 1500 }]), { from: 420, to: 1440 });
 });
+
+// ── two windows on one calendar ──
+const twoWindows = () => {
+  const storage = fakeStorage();
+  let t = NOW;
+  const now = () => ++t;
+  return [C.createStore({ storage, now }), C.createStore({ storage, now })];
+};
+test('a save never wipes out what another window saved', () => {
+  const [a, b] = twoWindows();
+  a.add({ title: 'Gym', date: '2026-10-01' });
+  b.add({ title: 'Lunch', date: '2026-10-01' });
+  eq(b.all().map((it) => it.title).sort(), ['Gym', 'Lunch']);
+  ok(a.refresh());
+  eq(a.all().map((it) => it.title).sort(), ['Gym', 'Lunch']);
+  ok(!a.refresh(), 'nothing new the second time');
+});
+test('the newest edit wins between windows, and a delete stays deleted', () => {
+  const [a, b] = twoWindows();
+  const gym = a.add({ title: 'Gym', date: '2026-10-01' });
+  b.refresh();
+  b.update(gym.id, { status: 'done' });
+  a.add({ title: 'Lunch', date: '2026-10-01' });
+  eq(a.get(gym.id).status, 'done');
+  a.remove(gym.id);
+  b.add({ title: 'Tea', date: '2026-10-01' });
+  eq(b.get(gym.id), null);
+});
+test('refresh tells the page, and each window keeps its own view', () => {
+  const [a, b] = twoWindows();
+  a.setSettings({ view: 'week' });
+  let told = 0;
+  b.subscribe((ch) => { if (ch.type === 'reload') told++; });
+  b.add({ title: 'Gym', date: '2026-10-01' }); // b still has the old view: that must not be saved over a's
+  a.update(b.all()[0].id, {});
+  a.add({ title: 'Lunch', date: '2026-10-01' });
+  b.refresh();
+  eq(told, 1);
+  eq(b.settings().view, 'day');
+  eq(a.settings().view, 'week');
+});
+test('clearAll really clears', () => {
+  const storage = fakeStorage();
+  const s = C.createStore({ storage, now: () => NOW });
+  s.add({ title: 'Gym', date: '2026-10-01' });
+  s.clearAll();
+  eq(C.createStore({ storage }).all(), []);
+});
+
+// ── the way in for the to-do apps (link.js) ──
+const linked = (nowMs = NOW) => {
+  const storage = fakeStorage();
+  const t = { now: nowMs };
+  const now = () => ++t.now;
+  return { t, cal: C.createStore({ storage, now, key: 'easycal.simple.v1' }), todo: EzycalLink.open({ storage, now }) };
+};
+test('a to-do goes in the day planner at the next free time from now', () => {
+  const { cal, todo } = linked();
+  cal.add({ title: 'Meeting', date: '2026-10-01', time: '10:15', durationMin: 60 });
+  const p = todo.plan('Book xray');
+  cal.refresh();
+  eq(pick(cal.get(p.id), ['title', 'date', 'time', 'durationMin', 'type', 'status']),
+    { title: 'Book xray', date: '2026-10-01', time: '11:15', durationMin: 30, type: 'task', status: 'open' });
+  eq(todo.when(p.id), '11:15am');
+  eq(cal.get(todo.plan('Next one').id), null, 'not seen until the calendar looks');
+  cal.refresh();
+  eq(cal.all().map((it) => it.time).sort(), ['10:15', '11:15', '11:45']);
+});
+test('a to-do for another day is planned from 7am that day', () => {
+  const { todo } = linked();
+  eq(todo.when(todo.plan('Gym', null, '2026-10-02').id), 'Tomorrow 7am');
+});
+test('undoing a plan takes it back out', () => {
+  const { cal, todo } = linked();
+  const p = todo.plan('Gym');
+  p.undo();
+  cal.refresh();
+  eq(cal.all(), []);
+  eq(todo.when(p.id), null);
+});
+test('done crosses over both ways', () => {
+  const { cal, todo } = linked();
+  const { id } = todo.plan('Gym');
+  todo.setDone(id, true);
+  cal.refresh();
+  eq(cal.get(id).status, 'done');
+  eq(todo.when(id), null);
+  cal.update(id, { status: 'open' });
+  todo.setDone('no-such-event', true);
+  ok(!todo.isDone(id));
+});
+test('a plan left over from yesterday moves to today instead of doubling up', () => {
+  const { t, cal, todo } = linked();
+  const first = todo.plan('Gym');
+  t.now = at(9, 5, 2);
+  eq(todo.when(first.id), null);
+  const again = todo.plan('Gym', first.id);
+  eq(again.id, first.id);
+  eq(todo.when(first.id), '9:15am');
+  again.undo();
+  cal.refresh();
+  eq(cal.all().map((it) => it.date), ['2026-10-01']);
+});
+test('taking a to-do out leaves done events alone', () => {
+  const { todo } = linked();
+  const a = todo.plan('Gym');
+  ok(todo.remove(a.id));
+  eq(todo.get(a.id), null);
+  ok(todo.restore(a.id));
+  todo.setDone(a.id, true);
+  ok(!todo.remove(a.id));
+  ok(todo.isDone(a.id));
+});

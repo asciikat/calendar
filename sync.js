@@ -15,25 +15,13 @@
     });
   }
 
-  function attach(opts) {
-    const cfg = window.MISSION_BOARD_FIREBASE;
-    if (!cfg || !cfg.apiKey) return;
-    const { store, toast, box, statusEl, btn } = opts;
-    box.hidden = false;
+  // Keep a store and its cloud document the same until the returned function is called.
+  // Ezycal uses it below; the to-do apps use it through link.js, with their own sign-in.
+  function connect({ store, docRef, setStatus = () => {}, toast = () => {}, who = 'your account' }) {
     const deviceId = Math.random().toString(36).slice(2, 10); // per open page, to ignore our own echoes
-    let auth = null, docRef = null, user = null, unsub = null;
+    let unsub = null, stopped = false;
     let ready = false, applying = false, timer = 0;
-    const setStatus = (t) => { statusEl.textContent = t; };
-    const who = () => (user && user.email) || 'your account';
     const local = () => store.exportData().items;
-
-    const loadScript = (src) => new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Could not load ' + src));
-      document.head.append(s);
-    });
 
     function parse(v) {
       if (!v || typeof v.items !== 'string') return null;
@@ -46,7 +34,7 @@
       try { r = store.importData({ app: 'easy-cal', items }); } finally { applying = false; }
       if (!quiet && (r.added || r.updated)) toast('Synced · ' + [r.added && r.added + ' new', r.updated && r.updated + ' updated'].filter(Boolean).join(' · '));
       if (cloudIsBehind(local(), items)) schedule(1500);
-      else setStatus('Synced · ' + who());
+      else setStatus('Synced · ' + who);
     }
 
     function schedule(delay) {
@@ -59,24 +47,25 @@
       if (!ready) return;
       try {
         await docRef.set({ items: JSON.stringify(local()), device: deviceId, updatedAt: Date.now() });
-        setStatus('Synced · ' + who());
+        setStatus('Synced · ' + who);
       } catch (e) {
         setStatus("Sync failed · it'll retry on your next change");
       }
     }
 
     async function start() {
-      docRef = firebase.firestore().collection('calendar').doc(user.uid);
       setStatus('Syncing…');
       const slow = setTimeout(() => {
-        if (!ready) setStatus('Still connecting · if this stays, allow this site in your ad or tracker blocker');
+        if (!ready && !stopped) setStatus('Still connecting · if this stays, allow this site in your ad or tracker blocker');
       }, 15000);
       try {
         const snap = await docRef.get();
         clearTimeout(slow);
+        if (stopped) return;
         ready = true;
         const remote = snap.exists ? parse(snap.data()) : null;
         if (remote) apply(remote, true); else await push();
+        if (stopped) return;
         unsub = docRef.onSnapshot((s) => {
           if (!s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
           const v = s.data();
@@ -87,6 +76,7 @@
       } catch (e) {
         clearTimeout(slow);
         ready = false;
+        if (stopped) return;
         const code = (e && e.code) || 'unknown';
         setStatus(code === 'permission-denied'
           ? 'Sync blocked · add the calendar rule in Firestore (see README)'
@@ -95,12 +85,33 @@
             : 'Sync failed (' + code + ') · reload to try again');
       }
     }
-    function stop() {
+    const unsubStore = store.subscribe((change) => { if (!applying && change && change.type !== 'reload') schedule(); });
+    start();
+    return () => {
+      stopped = true;
       ready = false;
       clearTimeout(timer);
+      unsubStore();
       if (unsub) unsub();
       unsub = null;
-    }
+    };
+  }
+
+  function attach(opts) {
+    const cfg = window.MISSION_BOARD_FIREBASE;
+    if (!cfg || !cfg.apiKey) return;
+    const { store, toast, box, statusEl, btn } = opts;
+    box.hidden = false;
+    let auth = null, user = null, stop = null;
+    const setStatus = (t) => { statusEl.textContent = t; };
+
+    const loadScript = (src) => new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load ' + src));
+      document.head.append(s);
+    });
 
     async function init() {
       btn.disabled = true;
@@ -115,8 +126,10 @@
           user = u;
           btn.disabled = false;
           btn.textContent = u ? 'Sign out' : 'Sign in to sync';
-          if (u) start();
-          else { stop(); setStatus('Sync off · sign in on each device'); }
+          if (stop) stop();
+          stop = null;
+          if (u) stop = connect({ store, docRef: firebase.firestore().collection('calendar').doc(u.uid), setStatus, toast, who: u.email || 'your account' });
+          else setStatus('Sync off · sign in on each device');
         });
       } catch (e) {
         btn.disabled = false;
@@ -137,9 +150,8 @@
       }
     });
 
-    store.subscribe((change) => { if (!applying && change && change.type !== 'reload') schedule(); });
     init();
   }
 
-  window.EasySync = { attach, cloudIsBehind };
+  window.EasySync = { attach, connect, cloudIsBehind };
 })();
