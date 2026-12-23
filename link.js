@@ -55,8 +55,15 @@
       return { date, time: C.minToTime(start), durationMin, clash: clash.map((it) => it.title) };
     }
 
+    // what the event is called now, if that's not what this to-do says
+    function newName(id, title) {
+      const it = get(id);
+      return it && it.title !== C.normalizeItem({ title }).title ? it.title : null;
+    }
+
     return {
       get,
+      newName,
       place(id, o) { store.refresh(); return place(id, o); },
       // "2:15pm", "Tomorrow 7am", "Fri 2 Oct 9am". Null when it isn't planned, it's done, or
       // its day has gone by without it: then it can be planned again
@@ -89,6 +96,11 @@
         store.refresh();
         const it = get(id);
         if (it && isDone(it) !== done) store.update(id, { status: done ? 'done' : 'open' });
+      },
+      // the to-do's words changed, so the event's do too
+      rename(id, title) {
+        store.refresh();
+        if (newName(id, title)) store.update(id, { title });
       },
       // take it out of the planner, unless it's done: that stays, crossed out
       remove(id) {

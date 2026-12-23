@@ -732,6 +732,19 @@ test('a plan left over from yesterday moves to today instead of doubling up', ()
   cal.refresh();
   eq(cal.all().map((it) => it.date), ['2026-10-01']);
 });
+test('renaming in one app shows in the other', () => {
+  const { cal, todo } = linked();
+  const { id } = todo.plan('  Buy   milk ');
+  cal.refresh();
+  eq(todo.newName(id, '  Buy   milk '), null, 'tidied spaces are not a new name');
+  cal.update(id, { title: 'Buy oat milk' });
+  todo.place(id); // any look at the calendar picks it up
+  eq(todo.newName(id, 'Buy milk'), 'Buy oat milk');
+  todo.rename(id, 'Buy bread');
+  cal.refresh();
+  eq(cal.get(id).title, 'Buy bread');
+  eq(todo.newName('no-such-event', 'x'), null);
+});
 test('taking a to-do out leaves done events alone', () => {
   const { todo } = linked();
   const a = todo.plan('Gym');

@@ -20,7 +20,8 @@
   function connect({ store, docRef, setStatus = () => {}, toast = () => {}, who = 'your account' }) {
     const deviceId = Math.random().toString(36).slice(2, 10); // per open page, to ignore our own echoes
     let unsub = null, stopped = false;
-    let ready = false, applying = false, timer = 0;
+    let ready = false, failed = false, applying = false, timer = 0;
+    let seen = []; // what the cloud had when we last looked
     const local = () => store.exportData().items;
 
     function parse(v) {
@@ -30,6 +31,7 @@
 
     function apply(items, quiet) {
       let r = { added: 0, updated: 0 };
+      seen = items;
       applying = true;
       try { r = store.importData({ app: 'easy-cal', items }); } finally { applying = false; }
       if (!quiet && (r.added || r.updated)) toast('Synced · ' + [r.added && r.added + ' new', r.updated && r.updated + ' updated'].filter(Boolean).join(' · '));
@@ -44,11 +46,16 @@
       setStatus('Saving…');
     }
     async function push() {
+      clearTimeout(timer);
+      timer = 0;
       if (!ready) return;
       try {
-        await docRef.set({ items: JSON.stringify(local()), device: deviceId, updatedAt: Date.now() });
+        const items = local();
+        seen = items;
+        await docRef.set({ items: JSON.stringify(items), device: deviceId, updatedAt: Date.now() });
         setStatus('Synced · ' + who);
       } catch (e) {
+        seen = [];
         setStatus("Sync failed · it'll retry on your next change");
       }
     }
@@ -77,6 +84,7 @@
         clearTimeout(slow);
         ready = false;
         if (stopped) return;
+        failed = true;
         const code = (e && e.code) || 'unknown';
         setStatus(code === 'permission-denied'
           ? 'Sync blocked · add the calendar rule in Firestore (see README)'
@@ -85,12 +93,28 @@
             : 'Sync failed (' + code + ') · reload to try again');
       }
     }
-    const unsubStore = store.subscribe((change) => { if (!applying && change && change.type !== 'reload') schedule(); });
+    // A change made in another window is that window's to send. If it was closed too soon, this one does.
+    let backup = 0;
+    const unsubStore = store.subscribe((change) => {
+      if (applying || !change) return;
+      if (change.type !== 'reload') { schedule(); return; }
+      clearTimeout(backup);
+      backup = setTimeout(() => { if (!timer && cloudIsBehind(local(), seen)) push(); }, 4000);
+    });
+    // a phone stops the page soon after you leave it: send what's waiting right away
+    const onHide = () => { if (document.hidden && timer) push(); };
+    // opened with no signal: start once there is one
+    const onOnline = () => { if (failed) { failed = false; start(); } };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('online', onOnline);
     start();
     return () => {
       stopped = true;
       ready = false;
       clearTimeout(timer);
+      clearTimeout(backup);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('online', onOnline);
       unsubStore();
       if (unsub) unsub();
       unsub = null;
@@ -137,6 +161,7 @@
       }
     }
 
+    window.addEventListener('online', () => { if (!auth && !btn.disabled) init(); });
     btn.addEventListener('click', async () => {
       if (!auth) { init(); return; }
       if (user) { await auth.signOut(); toast('Signed out · this device keeps its copy'); return; }
