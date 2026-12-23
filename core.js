@@ -361,6 +361,46 @@
     }
     return null;
   }
+  // ── the day planner ──────────────────────────────────────────────────────
+  const DAY_START = 7 * 60; // the planner opens on 7am to 7pm; the rest is a tap away
+  const DAY_END = 19 * 60;
+  const MAX_LENGTH = 12 * 60;
+
+  // the − and + on a length: quarter hours up to an hour, half hours after that
+  function stepDuration(min, dir) {
+    if (dir > 0) {
+      const step = min < 60 ? 15 : 30;
+      return Math.min(MAX_LENGTH, (Math.floor(min / step) + 1) * step);
+    }
+    const step = min <= 60 ? 15 : 30;
+    return Math.max(15, (Math.ceil(min / step) - 1) * step);
+  }
+  // where the next thing naturally goes: the first free time from `afterMin`. When the
+  // rest of the day is taken, the first gap since 7am
+  function nextStart(items, iso, afterMin) {
+    const from = afterMin == null ? DAY_START : afterMin;
+    const slot = from < 1440 ? findSlot(items, iso, 15, from, 1440) : null;
+    if (slot != null) return slot;
+    const gap = findSlot(items, iso, 15, DAY_START, 1440);
+    return gap != null ? gap : DAY_START;
+  }
+  // an hour, or less when something else starts sooner
+  function defaultLength(items, iso, startMin) {
+    const gap = freeGaps(items, iso, startMin, 1440)[0];
+    if (!gap || gap[0] !== startMin) return DEFAULT_DURATION;
+    return Math.max(15, Math.min(DEFAULT_DURATION, Math.floor((gap[1] - startMin) / 15) * 15));
+  }
+  // the hours to draw: 7am to 7pm, stretched to whole hours around anything outside it
+  function planWindow(blocks, early, late) {
+    let from = early ? 0 : DAY_START;
+    let to = late ? 1440 : DAY_END;
+    for (const b of blocks) {
+      from = Math.min(from, Math.floor(b.s / 60) * 60);
+      to = Math.max(to, Math.min(1440, Math.ceil(b.e / 60) * 60));
+    }
+    return { from, to };
+  }
+
   // greedy lanes so overlapping blocks sit side by side; input sorted by start
   function assignLanes(blocks) {
     const laneEnds = [];
@@ -851,6 +891,7 @@
     covers, dueToSlip, shiftTime, moveToDate, dropPatch, compareItems, occurrences,
     rangeFor, stepAnchor, rightNow, leaveAtMs, pickCandidates,
     busyBlocks, freeGaps, findSlot, assignLanes,
+    DAY_START, DAY_END, MAX_LENGTH, stepDuration, nextStart, defaultLength, planWindow,
     parseQuick, createStore, sanitizeSettings, mergeItems,
   };
 });
