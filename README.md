@@ -9,13 +9,20 @@ days stay tucked behind **Show earlier days** at the top. The **Show all days** 
 unchanged.
 
 ## Planning a day
-The **Day** view plans a day in order. Type what's first (it starts at 7am), pick how long
+The **Today** and **Tomorrow** tabs plan a day in order. Type what's first, pick how long
 (**15m**, **30m**, **1h**, or **−** / **+**) and tap **Add**. The next one picks up
 where that ends: gym at 7am for two hours, and it asks what's at 9am. It skips anything already
 booked. Typing it all, like `7am gym for 2 hours`, works too.
 
-The planner shows 7am to 7pm, and stretches if something falls outside that. Buttons above and
-below it open the rest of the day. Tap an empty time to jump there, or tap an event to change it.
+Today always starts from now: the first free time from this moment, with the hours already gone
+tucked behind **Show earlier today**. Any other day starts at 7am.
+
+The planner shows up to 7pm (always at least a few hours ahead), and stretches if something falls
+outside that. Buttons above and below it open the rest of the day. Tap an empty time to jump
+there, or tap an event to change it.
+
+**Just what's on** (the switch at the top) hides the hours and leaves only that day's events:
+three things on, three things on screen. This device remembers it.
 
 ## Adding and changing an event
 The form asks one thing at a time, with buttons instead of boxes to fill in: what day (**Today**,

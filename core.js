@@ -28,6 +28,7 @@
     view: 'day',
     filter: 'next',
     full: false,
+    justOn: false, // Day view: only that day's events, no hours
   });
 
   // ── dates ────────────────────────────────────────────────────────────────
@@ -375,14 +376,16 @@
     const step = min <= 60 ? 15 : 30;
     return Math.max(15, (Math.ceil(min / step) - 1) * step);
   }
-  // where the next thing naturally goes: the first free time from `afterMin`. When the
-  // rest of the day is taken, the first gap since 7am
-  function nextStart(items, iso, afterMin) {
-    const from = afterMin == null ? DAY_START : afterMin;
+  // where the next thing naturally goes: the first free time from `afterMin`, never before
+  // `floor` (now, when planning today). When the rest of the day is taken, the first gap
+  // since the floor
+  function nextStart(items, iso, afterMin, floor) {
+    const min = floor == null ? DAY_START : floor;
+    const from = Math.max(min, afterMin == null ? min : afterMin);
     const slot = from < 1440 ? findSlot(items, iso, 15, from, 1440) : null;
     if (slot != null) return slot;
-    const gap = findSlot(items, iso, 15, DAY_START, 1440);
-    return gap != null ? gap : DAY_START;
+    const gap = findSlot(items, iso, 15, min, 1440);
+    return gap != null ? gap : Math.floor(Math.min(min, 1425) / 15) * 15;
   }
   // an hour, or less when something else starts sooner
   function defaultLength(items, iso, startMin) {
@@ -390,13 +393,24 @@
     if (!gap || gap[0] !== startMin) return DEFAULT_DURATION;
     return Math.max(15, Math.min(DEFAULT_DURATION, Math.floor((gap[1] - startMin) / 15) * 15));
   }
-  // the hours to draw: 7am to 7pm, stretched to whole hours around anything outside it
-  function planWindow(blocks, early, late) {
-    let from = early ? 0 : DAY_START;
-    let to = late ? 1440 : DAY_END;
+  // the hours to draw: 7am to 7pm, stretched to whole hours around anything outside it.
+  // `now` is set for today: the hours already gone are left out, and there's always a few
+  // hours ahead. `early` brings hours back: 'day' from 7am, 'all' from midnight. `draft`
+  // is the thing about to be added, always in view
+  function planWindow(blocks, opts) {
+    const { early, late, now, draft } = opts || {};
+    const down = (m) => Math.floor(m / 60) * 60;
+    const up = (m) => Math.min(1440, Math.ceil(m / 60) * 60);
+    const live = !early && now != null && down(now) > DAY_START;
+    let from = live ? down(now) : early === 'all' ? 0 : DAY_START;
+    let to = late ? 1440 : Math.max(DAY_END, live ? up(from + 240) : 0);
     for (const b of blocks) {
-      from = Math.min(from, Math.floor(b.s / 60) * 60);
-      to = Math.max(to, Math.min(1440, Math.ceil(b.e / 60) * 60));
+      if (!live) from = Math.min(from, down(b.s));
+      to = Math.max(to, up(b.e));
+    }
+    if (draft) {
+      from = Math.min(from, down(draft.s));
+      to = Math.max(to, up(draft.e));
     }
     return { from, to };
   }
@@ -859,6 +873,7 @@
     else if (VIEWS.includes(r.view)) s.view = r.view;
     if (r.filter === 'next' || r.filter === 'all') s.filter = r.filter;
     if (typeof r.full === 'boolean') s.full = r.full;
+    if (typeof r.justOn === 'boolean') s.justOn = r.justOn;
     return s;
   }
 

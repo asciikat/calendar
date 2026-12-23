@@ -176,7 +176,6 @@ svg { display: block; flex: none; }
 .icon-btn { padding: 0; }
 .icon-btn svg { width: 20px; height: 20px; }
 .icon-btn:hover, .btn:hover { border-color: rgba(255, 255, 255, .36); }
-.btn.is-here { border-color: var(--neon); color: var(--neon); }
 .month-title { margin: 0 4px; min-width: 7.5em; font: 900 30px/1 var(--font-display); text-transform: uppercase; text-align: center; }
 .switch {
   margin-left: auto;
@@ -234,14 +233,15 @@ svg { display: block; flex: none; }
 .plan-allday { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .plan-allday:empty { display: none; }
 .plan-body { position: relative; margin: 10px 0; }
-.plan-more { display: block; width: 100%; }
-.plan-more:first-of-type { border-bottom: 1px solid var(--line); }
-.plan-more.is-late { border-top: 1px solid var(--line); }
+.plan-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; border-bottom: 1px solid var(--line); }
+.plan-more.is-late { display: block; width: 100%; border-top: 1px solid var(--line); }
 .plan-now { position: absolute; left: 60px; right: 0; z-index: 2; border-top: 2px solid var(--neon); pointer-events: none; }
 .plan-now::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--neon); }
 .plan-next { position: absolute; left: 60px; right: 6px; overflow: hidden; padding: 3px 6px; border: 2px dashed var(--palm); background: rgba(46, 230, 200, .06); color: var(--palm); font: 800 12px/1 var(--font-hud); letter-spacing: .06em; pointer-events: none; }
 /* the "what's next" bar above the planner; it stays in reach while you scroll */
 form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--palm); background: var(--asphalt-hi); box-shadow: 0 10px 20px rgba(0, 0, 0, .35); }
+/* on a wide screen everything stays together on the left, not stretched to the far edge */
+.composer > * { width: 100%; max-width: 620px; }
 .comp-row { display: flex; align-items: center; gap: 8px; }
 .comp-row label { font: 900 24px/1 var(--font-display); text-transform: uppercase; }
 .comp-note { margin-left: auto; text-align: right; color: var(--smog); font: 600 13px/1.2 var(--font-body); }
@@ -256,7 +256,7 @@ form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 1
 .length .btn[data-step] { font-size: 24px; padding: 0; }
 .length .btn:disabled { opacity: .4; cursor: default; }
 .length output { min-width: 56px; text-align: center; white-space: nowrap; font: 800 16px/1 var(--font-hud); }
-.stepper { display: flex; align-items: center; margin-left: auto; }
+.stepper { display: flex; align-items: center; }
 .event-time small { display: block; margin-top: 2px; font-size: 12px; text-transform: none; color: var(--smog); }
 @media (max-height: 480px) { form.composer { position: static; } }
 .plan-label { position: absolute; left: 0; width: 52px; transform: translateY(-50%); padding-right: 8px; text-align: right; font: 800 11px/1 var(--font-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--smog); }
@@ -683,18 +683,18 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       <button class="btn" type="button" id="today">Today</button>
     </div>
     <button class="switch" type="button" id="all-days" role="switch" aria-checked="false">
-      <span class="track" aria-hidden="true"></span>Show all days
+      <span class="track" aria-hidden="true"></span><span id="all-days-label">Show all days</span>
     </button>
     <button class="icon-btn fs-btn" type="button" id="fullscreen" aria-label="Full screen" aria-pressed="false" title="Full screen" hidden>
       <svg class="ico-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="ico-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
     </button>
     <div class="views" id="views" role="group" aria-label="How much to show">
-      <button type="button" data-view="day">Day</button>
+      <button type="button" data-view="day">Today</button>
+      <button type="button" data-tomorrow>Tomorrow</button>
       <button type="button" data-view="week">Week</button>
       <button type="button" data-view="week2">2 weeks</button>
       <button type="button" data-view="month">Month</button>
-      <button type="button" data-tomorrow>Tomorrow</button>
       <button type="button" data-view="month3">3 months</button>
       <button type="button" data-view="month6">6 months</button>
       <button type="button" data-view="year">Year</button>
@@ -828,10 +828,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   const VIEW_KEYS = ['day', 'week', 'week2', 'month', 'month3', 'month6', 'year'];
   const PERIOD = { day: 'today', week: 'this week', week2: 'these two weeks', month: 'this month', month3: 'these three months', month6: 'these six months', year: 'this year' };
-  const ui = { anchor: todayISO(), editId: null, earlier: '', early: false, late: false, length: C.DEFAULT_DURATION };
+  const ui = { anchor: todayISO(), editId: null, earlier: '', early: '', late: false, length: C.DEFAULT_DURATION };
   // what the Day view's bar is about to add. `lastId` is the previous thing added: the next
   // start follows its end. `time` and `length` are only set once chosen by hand
-  let draft = { iso: '', lastId: null, time: null, length: null, typed: '' };
+  let draft = { iso: '', lastId: null, time: null, length: null, typed: '', held: false };
   const view = () => (VIEW_KEYS.includes(store.settings().view) ? store.settings().view : 'month');
   const range = () => C.rangeFor(view(), ui.anchor, WEEK_START);
 
@@ -864,13 +864,17 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const r = range();
     const today = todayISO();
     $('month-title').textContent = titleFor(v, r);
-    $('today').classList.toggle('is-here', r.start <= today && today <= r.end);
-    // Tomorrow is the Day view parked on tomorrow, so it and Day share the one view
+    // only there when there's somewhere to go back to (the Today tab does it for single days)
+    $('today').hidden = v === 'day' || (r.start <= today && today <= r.end);
+    // Today and Tomorrow are the one 'day' view, parked on that day
     const onTomorrow = v === 'day' && r.start === C.addDays(today, 1);
-    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v && !(v === 'day' && onTomorrow))));
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v && (v !== 'day' || r.start === today))));
     document.querySelector('[data-tomorrow]').setAttribute('aria-pressed', String(onTomorrow));
     const showAll = !!store.settings().full;
-    $('all-days').setAttribute('aria-checked', String(showAll));
+    // the one switch: every day in the longer views, only what's on in the Day view
+    const justOn = v === 'day' && !!store.settings().justOn;
+    $('all-days').setAttribute('aria-checked', String(v === 'day' ? justOn : showAll));
+    $('all-days-label').textContent = v === 'day' ? 'Just what’s on' : 'Show all days';
 
     const byDay = new Map();
     C.occurrences(store.all(), r.start, r.end).forEach((o) => {
@@ -879,8 +883,9 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     });
 
     let html;
-    $('composer').hidden = v !== 'day';
-    if (v === 'day') {
+    $('composer').hidden = v !== 'day' || justOn;
+    if (justOn) html = list(byDay, today, v);
+    else if (v === 'day') {
       renderComposer(r.start);
       html = (byDay.size ? list(byDay, today, v) : '') + planner(byDay.get(r.start) || [], r.start, today);
     }
@@ -958,15 +963,23 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   // a day as an hour-by-hour timeline: untimed things on top, timed ones placed by
   // their start and length (overlaps sit side by side); tap an empty half hour to add.
-  // Opens on 7am to 7pm, with the early and late hours behind a button each
+  // Opens on 7am to 7pm (today: from the hour it is now), with the rest behind buttons
   const HOUR = 72;
   function planner(occs, iso, today) {
     const allDay = occs.filter((o) => !o.item.time);
-    const timed = occs.filter((o) => o.item.time).map((o) => {
+    const all = occs.filter((o) => o.item.time).map((o) => {
       const s = o.dayIndex > 1 ? 0 : C.timeToMin(o.item.time);
       const e = o.dayIndex > 1 ? 1440 : Math.min(1440, Math.max(s + C.durationOf(o.item), s + 15));
       return { o, s, e };
     }).sort((a, b) => a.s - b.s || b.e - a.e);
+
+    const next = plan();
+    const now = iso === today ? C.minutesOfDay(new Date()) : null;
+    // (a later day of a multi-day event fills the whole day: that's no reason to stretch it)
+    const win = C.planWindow(all.filter((t) => t.o.dayIndex === 1), {
+      early: ui.early, late: ui.late, now, draft: { s: next.start, e: next.start + next.length },
+    });
+    const timed = all.filter((t) => t.e > win.from);
 
     // group overlapping items, then give each one a column inside its group
     const groups = [];
@@ -989,15 +1002,17 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       g.forEach((t) => { t.cols = cols.length; });
     });
 
-    const next = plan();
-    // (a later day of a multi-day event fills the whole day: that's no reason to stretch it)
-    const win = C.planWindow([...timed.filter((t) => t.o.dayIndex === 1), { s: next.start, e: next.start + next.length }], ui.early, ui.late);
     const y = (min) => (min - win.from) / 60 * HOUR;
 
     let html = '<div class="planner">';
     html += `<div class="plan-allday" data-drop-day="${iso}" data-drop-allday>${allDay.map((o) => `<button class="event${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
           <span class="event-time">${timeLabel(o.item, o)}</span><span class="event-title">${esc(o.item.title)}</span></button>`).join('')}</div>`;
-    if (ui.early || win.from > 0) html += `<button class="link plan-more" type="button" data-hours="early" aria-expanded="${ui.early}">${ui.early ? 'Hide early hours' : `Show from midnight to ${C.fmtTime(win.from)}`}</button>`;
+    const top = [];
+    const live = now != null && now >= C.DAY_START + 60;
+    if (win.from > C.DAY_START) top.push(['day', 'Show earlier today']);
+    else if (win.from > 0) top.push(['all', `Show from midnight to ${C.fmtTime(win.from)}`]);
+    if (ui.early && (live || ui.early === 'all')) top.push(['', live ? 'Back to now' : 'Hide early hours']);
+    if (top.length) html += `<div class="plan-top">${top.map(([to, label]) => `<button class="link plan-more" type="button" data-hours="early" data-to="${to}">${label}</button>`).join('')}</div>`;
     html += `<div class="plan-body" data-drop-plan="${iso}" data-from="${win.from}" data-to="${win.to}" style="height:${y(win.to)}px">`;
     for (let m = win.from; m <= win.to; m += 60) {
       html += `<span class="plan-label" style="top:${y(m)}px">${C.fmtTime(m)}</span><span class="plan-line" style="top:${y(m)}px"></span>`;
@@ -1022,27 +1037,35 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const m = C.minutesOfDay(new Date());
     return m < from || m > to ? ' hidden' : ` style="top:${(m - from) / 60 * HOUR}px"`;
   }
-  // keep the "now" line moving
-  setInterval(() => {
-    const line = document.querySelector('.plan-now');
-    if (!line) return;
-    const { from, to } = line.parentNode.dataset;
-    const m = C.minutesOfDay(new Date());
-    line.hidden = m < Number(from) || m > Number(to);
-    line.style.top = `${(m - from) / 60 * HOUR}px`;
-  }, 30000);
+  // keep up with the clock: the "now" line moves, the bar never offers a time that's gone,
+  // and a page left open overnight turns to the new day
+  let clockDay = todayISO();
+  function tick() {
+    if (drag || press) return;
+    const today = todayISO();
+    const newDay = today !== clockDay;
+    if (newDay && ui.anchor === clockDay) ui.anchor = today;
+    clockDay = today;
+    if (newDay || (view() === 'day' && ui.anchor === today)) render();
+  }
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
   // ── the Day view's "what's next" bar ───────────────────────────────────
   const composer = $('composer');
+  // the earliest start worth offering: 7am, or now if that's later today
+  function earliest(iso) {
+    return iso === todayISO() ? Math.max(C.DAY_START, C.minutesOfDay(new Date())) : C.DAY_START;
+  }
   // the start and length the bar would add right now
   function plan() {
     const items = store.all();
     const last = draft.lastId && store.get(draft.lastId);
     const after = last && last.date === draft.iso && C.isTimed(last) ? C.timeToMin(last.time) + C.durationOf(last) : null;
-    const start = draft.time != null ? draft.time : C.nextStart(items, draft.iso, after);
+    const start = draft.time != null ? draft.time : C.nextStart(items, draft.iso, after, earliest(draft.iso));
     return { start, length: draft.length || C.defaultLength(items, draft.iso, start) };
   }
-  function newDraft(iso, lastId) { draft = { iso, lastId, time: null, length: null, typed: '' }; }
+  function newDraft(iso, lastId) { draft = { iso, lastId, time: null, length: null, typed: '', held: false }; }
   function renderComposer(iso) {
     if (draft.iso !== iso) newDraft(iso, null);
     const { start, length } = plan();
@@ -1079,14 +1102,25 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   composer.title.addEventListener('input', () => {
     const t = readTitle();
     const typed = t.time == null ? '' : `${t.time}/${t.length}`;
-    if (typed === draft.typed) return;
-    draft.typed = typed;
-    draft.time = t.time;
-    draft.length = t.length;
+    if (typed !== draft.typed) {
+      draft.typed = typed;
+      draft.time = t.time;
+      draft.length = t.length;
+      draft.held = false;
+    }
+    // hold the offered time while typing, so the clock can't move it mid-word
+    if (t.title && draft.time == null) {
+      draft.time = plan().start;
+      draft.held = true;
+    } else if (!t.title && draft.held) {
+      draft.time = null;
+      draft.held = false;
+    }
     render();
   });
   composer.time.addEventListener('change', () => {
     draft.time = composer.time.value ? C.timeToMin(composer.time.value) : null;
+    draft.held = false;
     render();
   });
   composer.addEventListener('submit', (e) => {
@@ -1194,6 +1228,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const slot = e.target.closest('[data-slot-time]');
     if (slot) {
       draft.time = C.timeToMin(slot.dataset.slotTime);
+      draft.held = false;
       render();
       composer.title.focus({ preventScroll: true });
       composer.scrollIntoView({ block: 'nearest' });
@@ -1202,9 +1237,11 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const hours = e.target.closest('[data-hours]');
     if (hours) {
       const k = hours.dataset.hours;
-      ui[k] = !ui[k];
+      if (k === 'early') ui.early = hours.dataset.to;
+      else ui.late = !ui.late;
       render();
-      $('cal').querySelector(`[data-hours="${k}"]`).focus({ preventScroll: true });
+      const again = $('cal').querySelector(`[data-hours="${k}"]`);
+      if (again) again.focus({ preventScroll: true });
       return;
     }
     const day = e.target.closest('[data-day]');
@@ -1244,8 +1281,9 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     // keep looking at roughly the same time: today if it's in view, else the start of what's shown
     const r = range();
     const today = todayISO();
-    // (Day always goes to today, so it also gets you back from Tomorrow)
-    ui.anchor = (r.start <= today && today <= r.end) || (b.dataset.view === 'day' && view() === 'day') ? today : r.start;
+    ui.anchor = (r.start <= today && today <= r.end) || b.dataset.view === 'day' ? today : r.start;
+    // Today always means right now
+    if (b.dataset.view === 'day') { ui.early = ''; if (!composer.title.value) newDraft(today, draft.iso === today ? draft.lastId : null); }
     store.setSettings({ view: b.dataset.view });
   }));
   $('views').querySelector('[data-tomorrow]').addEventListener('click', () => {
@@ -1255,7 +1293,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   $('prev').addEventListener('click', () => { ui.anchor = C.stepAnchor(view(), ui.anchor, -1, todayISO(), WEEK_START); render(); });
   $('next').addEventListener('click', () => { ui.anchor = C.stepAnchor(view(), ui.anchor, 1, todayISO(), WEEK_START); render(); });
   $('today').addEventListener('click', () => { ui.anchor = todayISO(); render(); });
-  $('all-days').addEventListener('click', () => store.setSettings({ full: !store.settings().full }));
+  $('all-days').addEventListener('click', () => {
+    const s = store.settings();
+    store.setSettings(view() === 'day' ? { justOn: !s.justOn } : { full: !s.full });
+  });
   store.subscribe(render);
 
   // full screen: hidden where the browser can't do it (e.g. iPhone Safari)
@@ -1503,8 +1544,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   }
   // when the time is first asked for, offer the next free one (from now, if it's today)
   function freeTime() {
-    const now = form.date.value === todayISO() ? C.minutesOfDay(new Date()) : 0;
-    return C.minToTime(C.nextStart(store.all(), form.date.value, Math.max(C.DAY_START, now)));
+    return C.minToTime(C.nextStart(store.all(), form.date.value, null, earliest(form.date.value)));
   }
   form.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pick-day],[data-timed],[data-shift],#more-days');
