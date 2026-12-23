@@ -229,6 +229,7 @@ svg { display: block; flex: none; }
 .views button:hover { color: var(--ink); }
 .views button[aria-pressed="true"] { color: var(--ink); background: color-mix(in srgb, var(--neon) 12%, var(--asphalt)); }
 .views button[aria-pressed="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--neon); }
+.cal-all, .side { display: contents; }
 .planner { margin-top: 18px; border: 1px solid var(--line); background: var(--asphalt); }
 .plan-allday { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .plan-allday:empty { display: none; }
@@ -655,6 +656,74 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   .chip em, .chip span { display: none; }
   .more { font-size: 10px; padding: 0 2px; }
 }
+/* a computer or a tablet on its side: use the width. Bigger text and buttons, and a day has the
+   add box and its list on the left with the planner beside them */
+@media (min-width: 1000px) {
+  .wrap { max-width: 1500px; gap: 16px; }
+  .embed .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 14px; gap: 14px; }
+  .embed .hero { grid-area: 1 / 2; align-items: stretch; }
+  .embed .bar { grid-area: 1 / 1; }
+  .embed .cal-all, .embed .foot { grid-column: 1 / -1; }
+  .add-btn { font-size: 21px; padding: 0 28px 0 22px; }
+  .month-title { font-size: 38px; }
+  .icon-btn, .btn { min-width: 52px; min-height: 52px; font-size: 17px; }
+  .switch { min-height: 52px; font-size: 16px; }
+  .views { display: flex; }
+  .views button { flex: 1 1 auto; min-height: 54px; padding: 0 6px; font-size: 15px; letter-spacing: .04em; }
+
+  .cal-all { display: block; }
+  .cal-all.is-plan { display: grid; grid-template-columns: minmax(420px, 2fr) 3fr; align-items: start; gap: 14px; }
+  .is-plan .side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow-y: auto; }
+  .is-plan form.composer { position: static; flex: none; gap: 14px; padding: 18px; box-shadow: none; }
+  .composer > * { max-width: none; }
+  .is-plan .planner { margin-top: 0; }
+  .comp-row label { font-size: 34px; }
+  .comp-note { font-size: 17px; }
+  .composer input { min-height: 58px; padding: 8px 14px; font-size: 20px; }
+  .composer input[name="time"] { width: 172px; }
+  .composer .btn--primary { min-height: 58px; padding: 0 22px; font-size: 20px; }
+  .composer .length { flex-wrap: wrap; }
+  .composer .length .btn { flex: 1 1 58px; font-size: 20px; }
+  .composer .length .btn[data-step] { flex: none; font-size: 28px; }
+  .composer .length output { min-width: 72px; font-size: 20px; }
+
+  .plan-label { font-size: 15px; }
+  .plan-ev { padding: 8px 12px; font-size: 19px; }
+  .plan-ev.is-short { padding: 0 12px; font-size: 18px; }
+  .plan-ev em { font-size: 15px; }
+  .plan-next, .plan-drop { padding: 8px 12px; font-size: 16px; }
+  .plan-more { min-height: 52px; font-size: 16px; }
+
+  /* lists of days sit two across; today and tomorrow get the full width */
+  #cal .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  #cal .days > .month-head, #cal .days > .sect-head, #cal .days > .is-today, #cal .days > .is-tomorrow + .day { grid-column: 1 / -1; }
+  .day { grid-template-columns: 96px minmax(0, 1fr); }
+  .day-wd { font-size: 14px; }
+  .day-num { font-size: 50px; }
+  .event { grid-template-columns: 104px minmax(0, 1fr); min-height: 60px; }
+  .event-time { font-size: 16px; }
+  .event-time small { font-size: 14px; }
+  .event-title { font-size: 20px; }
+  .tick { width: 52px; height: 52px; }
+  .none { font-size: 17px; }
+  .wd { font-size: 14px; }
+  .cell { min-height: 124px; }
+  .cell-num { font-size: 21px; }
+  .chip { font-size: 15px; }
+  .chip em { font-size: 13px; }
+  .minis { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .mini-title { font-size: 25px; }
+  .md { font-size: 16px; }
+  .mini-wd { font-size: 13px; }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .composer .comp-row { flex-wrap: wrap; }
+  .composer input[name="title"] { flex: 1 1 100%; order: -1; }
+  .composer .btn--primary { flex: 1; }
+}
+@media (min-width: 1280px) {
+  .views button { font-size: 18px; letter-spacing: .08em; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
@@ -703,6 +772,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   <!-- Day view: type, pick how long, add. The next one picks up where it ends. Kept outside
        #cal so a redraw never wipes what's being typed. -->
+  <div class="cal-all" id="cal-all">
+  <div class="side">
   <form class="composer" id="composer" novalidate hidden>
     <div class="comp-row"><label for="comp-title" id="comp-label"></label><span class="comp-note" id="comp-note"></span></div>
     <div class="comp-row">
@@ -721,8 +792,12 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       </span>
     </div>
   </form>
+  <!-- the day's own list; on a wide screen it sits beside the planner -->
+  <div id="cal-list"></div>
+  </div>
 
   <section id="cal" aria-label="Calendar"></section>
+  </div>
 
   <footer class="foot">
     <button class="link" type="button" id="backup-save">Save backup</button>
@@ -883,11 +958,13 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     });
 
     let html;
+    let side = '';
     $('composer').hidden = v !== 'day' || justOn;
     if (justOn) html = list(byDay, today, v);
     else if (v === 'day') {
       renderComposer(r.start);
-      html = (byDay.size ? list(byDay, today, v) : '') + planner(byDay.get(r.start) || [], r.start, today);
+      if (byDay.size) side = list(byDay, today, v);
+      html = planner(byDay.get(r.start) || [], r.start, today);
     }
     else if (!showAll) {
       // when today is in view, the list starts at today; earlier days wait behind a button
@@ -912,6 +989,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       for (let m = r.start; m <= r.end; m = C.addMonths(m, 1)) html += monthGrid(m, byDay, today, v !== 'month');
       html += '</div>';
     }
+    $('cal-all').classList.toggle('is-plan', v === 'day' && !justOn);
+    $('cal-list').innerHTML = side;
     $('cal').innerHTML = html;
   }
 
@@ -964,7 +1043,9 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   // a day as an hour-by-hour timeline: untimed things on top, timed ones placed by
   // their start and length (overlaps sit side by side); tap an empty half hour to add.
   // Opens on 7am to 7pm (today: from the hour it is now), with the rest behind buttons
-  const HOUR = 72;
+  const wide = window.matchMedia('(min-width: 1000px)');
+  let HOUR = wide.matches ? 100 : 72; // px; matches the wide-screen styles
+  wide.addEventListener('change', () => { HOUR = wide.matches ? 100 : 72; render(); });
   function planner(occs, iso, today) {
     const allDay = occs.filter((o) => !o.item.time);
     const all = occs.filter((o) => o.item.time).map((o) => {
@@ -1213,7 +1294,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     return `${html}</div>`;
   }
 
-  $('cal').addEventListener('click', (e) => {
+  $('cal-all').addEventListener('click', (e) => {
     if (e.target.closest('[data-earlier]')) {
       const key = `${view()}:${range().start}`;
       ui.earlier = ui.earlier === key ? '' : key;
@@ -1240,7 +1321,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       if (k === 'early') ui.early = hours.dataset.to;
       else ui.late = !ui.late;
       render();
-      const again = $('cal').querySelector(`[data-hours="${k}"]`);
+      const again = $('cal-all').querySelector(`[data-hours="${k}"]`);
       if (again) again.focus({ preventScroll: true });
       return;
     }
@@ -1268,10 +1349,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     const was = it.status;
     const done = was !== 'done';
     // the list is redrawn, so put keyboard focus back on the same check box
-    const ticks = [...$('cal').querySelectorAll('[data-tick]')];
+    const ticks = [...$('cal-all').querySelectorAll('[data-tick]')];
     const at = document.activeElement === btn ? ticks.indexOf(btn) : -1;
     store.update(it.id, { status: done ? 'done' : 'open' });
-    if (at >= 0) { const again = $('cal').querySelectorAll('[data-tick]')[at]; if (again) again.focus(); }
+    if (at >= 0) { const again = $('cal-all').querySelectorAll('[data-tick]')[at]; if (again) again.focus(); }
     if (done) {
       if (navigator.vibrate) navigator.vibrate(12);
       toast(`Done: “${it.title}”.`, () => store.update(it.id, { status: was }));
@@ -1453,7 +1534,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   // a new press means the stray click from the last drop isn't coming
   document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
-  $('cal').addEventListener('pointerdown', (e) => {
+  $('cal-all').addEventListener('pointerdown', (e) => {
     if (drag || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = e.target.closest('[data-id]');
     if (!el) return;
@@ -1490,7 +1571,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   document.addEventListener('contextmenu', (e) => { if (press || drag) e.preventDefault(); });
   document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') stopDrag(); });
   document.addEventListener('click', (e) => {
-    if (!swallowClick || !e.target.closest('#cal, #prev, #next')) return;
+    if (!swallowClick || !e.target.closest('#cal-all, #prev, #next')) return;
     swallowClick = false;
     e.stopPropagation();
     e.preventDefault();
