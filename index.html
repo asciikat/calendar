@@ -457,11 +457,43 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 }
 .field input:focus, .field select:focus { outline: none; border-color: var(--neon); }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 15px/1.2 var(--font-body); cursor: pointer; }
-.check-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--palm); cursor: pointer; }
-.err { min-height: 1em; margin: 0; color: var(--gold); font: 600 14px/1.3 var(--font-body); }
-.form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
-.form-foot > div { display: flex; gap: 8px; }
+.err { margin: 0; color: var(--gold); font: 600 14px/1.3 var(--font-body); }
+.form-foot { position: sticky; bottom: 0; z-index: 1; display: flex; gap: 8px; margin: 0 -20px -20px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--asphalt); }
+.form-foot .btn { min-height: 54px; }
+.form-foot .btn--primary { flex: 1; font-size: 20px; }
+/* one question at a time: big plain labels, big buttons, and teal always means "this one" */
+#form { gap: 16px; }
+#form h2 { outline: none; font-size: 28px; }
+#form .form-head { align-items: center; margin-bottom: -8px; }
+.ask { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; }
+.ask-q { font: 700 17px/1.2 var(--font-body); color: var(--ink); }
+.ask-q b { color: var(--t); }
+#form input[name="title"] { min-height: 56px; font-size: 20px; font-weight: 700; }
+.when { margin: -6px 0 0; padding: 10px 12px; border-left: 3px solid var(--palm); background: rgba(46, 230, 200, .08); font: 700 17px/1.3 var(--font-body); }
+.picks { display: flex; gap: 8px; }
+.picks > * { flex: 1 1 0; min-width: 0; }
+.picks .btn, .time-row .btn { min-height: 48px; padding: 0 6px; font-size: 16px; letter-spacing: .02em; text-transform: none; }
+.picks .btn[aria-pressed="true"], .picks .btn.is-on { border-color: var(--palm); background: rgba(46, 230, 200, .16); color: var(--palm); }
+/* the date box is there, see-through, on top of its button: tapping opens the calendar */
+.pick-date { position: relative; overflow: hidden; }
+.pick-date input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick-date:focus-within { outline: 3px solid var(--palm); outline-offset: 2px; }
+.time-row { display: flex; gap: 8px; }
+.time-row .btn { flex: 0 0 68px; }
+.time-row input { flex: 1; min-width: 0; min-height: 48px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 0; background: var(--asphalt-hi); color: var(--ink); color-scheme: dark; font: 700 18px/1.2 var(--font-body); text-align: center; }
+.dots { display: flex; gap: 10px; }
+.dots label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.dots input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dots span { width: 30px; height: 30px; border-radius: 50%; background: var(--t); }
+.dots input:checked + span { box-shadow: 0 0 0 3px var(--asphalt), 0 0 0 6px var(--ink); }
+.dots input:focus-visible + span { box-shadow: 0 0 0 3px var(--asphalt), 0 0 0 6px var(--palm); }
+.ask-head { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 -6px; min-height: 36px; }
+.ask-head .link { min-height: 36px; padding: 0; font-size: 14px; letter-spacing: .02em; text-transform: none; }
+.end-row { display: flex; align-items: center; gap: 12px; }
+.end-row input { flex: 1; min-width: 0; min-height: 48px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 0; background: var(--asphalt-hi); color: var(--ink); color-scheme: dark; font: 700 17px/1.2 var(--font-body); }
+.done-btn { border-color: var(--palm); color: var(--palm); }
+.done-btn svg { width: 20px; height: 20px; }
+.err:empty { display: none; }
 .btn--primary { border: 0; background: var(--neon); color: var(--shade); padding: 0 20px; }
 .btn--primary:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--shade), inset 0 0 0 5px var(--ink); }
 .btn--quiet { border-color: transparent; background: none; color: var(--smog); }
@@ -538,13 +570,16 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .sahara .tick[aria-pressed="true"] { border-color: var(--shade); background: var(--neon); color: var(--shade); box-shadow: 3px 3px 0 var(--shade); }
 .sahara .composer input { border: 2px solid var(--sh-border); }
 .sahara .comp-row label { font: 400 12px/1.4 var(--sh-pixel); color: var(--neon); }
+.sahara .time-row input, .sahara .end-row input, .sahara #form .btn[data-shift] { border: 2px solid var(--sh-border); }
+.sahara .picks .btn, .sahara .time-row .btn { font-size: 9px; line-height: 1.4; }
+.sahara .form-foot .btn--primary { font-size: 13px; }
 /* pixel headings, sized for a wide pixel font */
 .sahara .month-title { min-width: 0; font: 400 13px/1.4 var(--sh-pixel); color: var(--neon); text-shadow: 2px 2px 0 var(--shade); }
 .sahara .month-head { font: 400 12px/1.4 var(--sh-pixel); text-shadow: 2px 2px 0 var(--shade); }
 .sahara .mini-title { font: 400 10px/1.4 var(--sh-pixel); }
 .sahara .day-num { margin-top: 4px; font: 400 18px/1 var(--sh-pixel); }
 .sahara .day.is-today .day-num { color: var(--neon); }
-.sahara .form-head h2 { font: 400 16px/1.3 var(--sh-pixel); color: var(--neon); }
+.sahara #form h2 { font: 400 14px/1.3 var(--sh-pixel); color: var(--neon); }
 .sahara .empty b { font: 400 12px/1.5 var(--sh-pixel); }
 .sahara .hero h1 { font: 400 clamp(22px, 6vw, 40px)/1.2 var(--sh-pixel); transform: none; }
 .sahara .hero h1 span { background: none; color: var(--neon); }
@@ -612,6 +647,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   .event { grid-template-columns: 64px minmax(0, 1fr); }
   .cell { min-height: 62px; padding: 2px; }
   .cell-num { font-size: 15px; min-width: 26px; padding: 4px; }
+  /* no clock icon on a phone: tapping the box opens the picker, and the time needs the room */
+  .time-row input::-webkit-calendar-picker-indicator { display: none; }
   .wd { padding: 6px 2px; text-align: center; letter-spacing: .04em; }
   /* on a phone the grid shows colour bars; tap the day to see them in a list */
   .chip { min-height: 7px; height: 7px; padding: 0; border: 0; background: var(--t); pointer-events: none; }
@@ -701,29 +738,34 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 <dialog id="dlg" aria-labelledby="dlg-title">
   <form id="form" novalidate>
     <div class="form-head">
-      <h2 id="dlg-title">New event</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Close">
+      <h2 id="dlg-title" tabindex="-1">New event</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close without saving">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <label class="field"><span>What's on?</span><input name="title" maxlength="200" placeholder="e.g. Dentist" autocomplete="off"></label>
-    <div class="row">
-      <label class="field"><span>Date</span><input type="date" name="date"></label>
-      <label class="field"><span>End date <small>optional</small></span><input type="date" name="endDate"></label>
+    <label class="field"><input name="title" aria-label="What is it?" maxlength="200" placeholder="What is it?" autocomplete="off" enterkeyhint="done"></label>
+    <!-- the answer so far, in plain words -->
+    <p class="when" id="when" aria-live="polite"></p>
+    <div class="ask" role="group" aria-labelledby="q-day"><div class="ask-head"><span class="ask-q" id="q-day">What day?</span><button class="link" type="button" id="more-days">More than one day?</button></div>
+      <div class="picks">
+        <button class="btn" type="button" data-pick-day="0">Today</button>
+        <button class="btn" type="button" data-pick-day="1">Tomorrow</button>
+        <label class="btn pick-date" id="pick-date"><span></span><input type="date" name="date" aria-label="Another day"></label>
+      </div>
+      <label class="end-row" id="end-row"><span class="ask-q">Until</span><input type="date" name="endDate" aria-label="Last day"></label>
     </div>
-    <div class="row">
-      <label class="field"><span>Time <small>optional</small></span><input type="time" name="time"></label>
-      <label class="field"><span>Colour</span>
-        <select name="type">
-          <option value="personal">Purple · Personal</option>
-          <option value="appointment">Teal · Appointment</option>
-          <option value="health">Green · Health</option>
-          <option value="task">Yellow · To do</option>
-          <option value="adventure">Orange · Fun</option>
-        </select>
-      </label>
+    <div class="ask" role="group" aria-labelledby="q-time"><span class="ask-q" id="q-time">What time?</span>
+      <div class="picks">
+        <button class="btn" type="button" data-timed="1">At a time</button>
+        <button class="btn" type="button" data-timed="">All day</button>
+      </div>
+      <div class="time-row" id="time-row">
+        <button class="btn" type="button" data-shift="-1" aria-label="15 minutes earlier">− 15m</button>
+        <input type="time" name="time" aria-label="Start time">
+        <button class="btn" type="button" data-shift="1" aria-label="15 minutes later">+ 15m</button>
+      </div>
     </div>
-    <div class="field" id="length-row"><span>How long?</span>
+    <div class="ask" id="length-row"><span class="ask-q">How long?</span>
     <div class="length" data-length role="group" aria-label="How long?">
       <button class="btn" type="button" data-len="15" aria-label="15 minutes">15m</button>
       <button class="btn" type="button" data-len="30" aria-label="30 minutes">30m</button>
@@ -735,14 +777,20 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
       </span>
     </div>
     </div>
-    <label class="check-row" id="done-row"><input type="checkbox" name="done"><span>Done</span></label>
+    <div class="ask" role="radiogroup" aria-labelledby="q-colour"><span class="ask-q" id="q-colour">Colour: <b id="colour-name"></b></span>
+      <div class="dots">
+        <label data-type="personal"><input type="radio" name="type" value="personal" aria-label="Purple: Personal"><span></span></label>
+        <label data-type="appointment"><input type="radio" name="type" value="appointment" aria-label="Teal: Appointment"><span></span></label>
+        <label data-type="health"><input type="radio" name="type" value="health" aria-label="Green: Health"><span></span></label>
+        <label data-type="task"><input type="radio" name="type" value="task" aria-label="Yellow: To do"><span></span></label>
+        <label data-type="adventure"><input type="radio" name="type" value="adventure" aria-label="Orange: Fun"><span></span></label>
+      </div>
+    </div>
     <p class="err" id="err" role="alert"></p>
     <div class="form-foot">
-      <div><button class="btn btn--quiet" type="button" id="delete">Delete</button></div>
-      <div>
-        <button class="btn" type="button" data-close>Cancel</button>
-        <button class="btn btn--primary" type="submit">Save</button>
-      </div>
+      <button class="btn btn--quiet" type="button" id="delete">Delete</button>
+      <button class="btn done-btn" type="button" id="done-btn"></button>
+      <button class="btn btn--primary" type="submit">Save</button>
     </div>
   </form>
 </dialog>
@@ -1410,45 +1458,108 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   // ── add / edit form ────────────────────────────────────────────────────
   const dlg = $('dlg');
   const form = $('form');
-  // a length only means something for a single day with a time
-  function showFormLength() {
-    $('length-row').hidden = !form.time.value || (!!form.endDate.value && form.endDate.value !== form.date.value);
+  const COLOUR = { personal: 'Personal', appointment: 'Appointment', health: 'Health', task: 'To do', adventure: 'Fun' };
+  const lastDay = () => (form.endDate.value > form.date.value ? form.endDate.value : '');
+  // redraw the form from its answers: what's picked, what's worth asking, and the summary
+  function showForm() {
+    const today = todayISO();
+    const date = form.date.value;
+    const time = form.time.value;
+    const end = lastDay();
+    const near = date === today || date === C.addDays(today, 1);
+    form.querySelectorAll('[data-pick-day]').forEach((b) => b.setAttribute('aria-pressed', String(date === C.addDays(today, Number(b.dataset.pickDay)))));
+    $('pick-date').classList.toggle('is-on', !near);
+    $('pick-date').querySelector('span').textContent = near ? 'Other day' : C.fmtDay(date, today);
+    form.querySelectorAll('[data-timed]').forEach((b) => b.setAttribute('aria-pressed', String(!!b.dataset.timed === ui.timed)));
+    $('time-row').hidden = !ui.timed;
+    // a length only means something for a single day with a time
+    $('length-row').hidden = !ui.timed || !!end;
     showLength(form, ui.length);
+    $('colour-name').textContent = COLOUR[form.type.value];
+    $('colour-name').parentNode.dataset.type = form.type.value;
+    $('end-row').hidden = !ui.moreDays;
+    $('more-days').hidden = ui.moreDays;
+    const start = time ? C.timeToMin(time) : 0;
+    const day = C.fmtDay(date, today);
+    $('when').textContent = end ? `${day} to ${C.fmtDay(end, today)}${ui.timed && time ? `, from ${C.fmtTime(start)}` : ''}`
+      : !ui.timed ? `${day}, all day`
+        : time ? `${day}, ${C.fmtTime(start)} to ${C.fmtTime(start + ui.length)}` : day;
   }
-  wireLength(form, () => ui.length, (min) => { ui.length = min; showFormLength(); });
-  ['time', 'date', 'endDate'].forEach((k) => form[k].addEventListener('input', showFormLength));
+  wireLength(form, () => ui.length, (min) => { ui.length = min; showForm(); });
+  form.addEventListener('input', (e) => {
+    if (e.target === form.title) { $('err').textContent = ''; return; }
+    // clearing the date puts back the one it had: an event always has a day
+    if (e.target === form.date) {
+      if (form.date.value) setDay(form.date.value);
+      else form.date.value = ui.day;
+    }
+    showForm();
+  });
+  // moving an event that lasts several days moves its last day too
+  function setDay(iso) {
+    if (form.endDate.value > ui.day) form.endDate.value = C.addDays(iso, C.daysBetween(ui.day, form.endDate.value));
+    form.date.value = iso;
+    ui.day = iso;
+  }
+  // when the time is first asked for, offer the next free one (from now, if it's today)
+  function freeTime() {
+    const now = form.date.value === todayISO() ? C.minutesOfDay(new Date()) : 0;
+    return C.minToTime(C.nextStart(store.all(), form.date.value, Math.max(C.DAY_START, now)));
+  }
+  form.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pick-day],[data-timed],[data-shift],#more-days');
+    if (e.target === form.date && form.date.showPicker) { try { form.date.showPicker(); } catch (err) { /* it opens by itself */ } }
+    if (!b) return;
+    if (b.dataset.pickDay) setDay(C.addDays(todayISO(), Number(b.dataset.pickDay)));
+    else if (b.dataset.shift) {
+      const q = C.timeToMin(form.time.value || freeTime()) / 15;
+      const next = b.dataset.shift > 0 ? Math.floor(q) + 1 : Math.ceil(q) - 1;
+      form.time.value = C.minToTime(Math.min(95, Math.max(0, next)) * 15);
+    } else if (b.id === 'more-days') {
+      ui.moreDays = true;
+      showForm();
+      form.endDate.focus();
+      return;
+    } else {
+      // (the time stays in its box while "All day" is on, so switching back brings it back)
+      ui.timed = !!b.dataset.timed;
+      if (ui.timed && !form.time.value) form.time.value = freeTime();
+    }
+    showForm();
+  });
   function openForm(id, date) {
     const it = id ? store.get(id) : null;
     ui.editId = it ? it.id : null;
     form.title.value = it ? it.title : '';
     form.date.value = it ? it.date : (date || todayISO());
+    ui.day = form.date.value;
     form.endDate.value = (it && it.endDate) || '';
+    ui.moreDays = !!form.endDate.value;
     form.time.value = (it && it.time) || '';
+    ui.timed = !!form.time.value;
     ui.length = it ? C.durationOf(it) : C.DEFAULT_DURATION;
-    showFormLength();
     form.type.value = it ? it.type : 'personal';
     $('dlg-title').textContent = it ? 'Edit event' : 'New event';
     $('delete').hidden = !it;
-    $('done-row').hidden = !it;
-    form.done.checked = !!it && isDone(it);
+    $('done-btn').hidden = !it;
+    $('done-btn').innerHTML = it && isDone(it) ? 'Not done' : `${TICK}Done`;
     $('err').textContent = '';
+    showForm();
     dlg.showModal();
-    form.title.focus();
+    dlg.scrollTop = 0;
+    // a new event starts with its name; an existing one waits, so no keyboard jumps up on a phone
+    if (it) $('dlg-title').focus(); else form.title.focus();
   }
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  // saves what's in the form; `status` also ticks it off (or back on)
+  function saveForm(status) {
     const title = form.title.value.trim();
     const date = form.date.value;
-    let endDate = form.endDate.value || null;
     if (!title) { $('err').textContent = 'Give it a name.'; form.title.focus(); return; }
-    if (!date) { $('err').textContent = 'Pick a date.'; form.date.focus(); return; }
-    if (endDate && endDate < date) { $('err').textContent = 'The end date is before the start date.'; return; }
-    if (endDate === date) endDate = null;
-    const fields = { title, date, endDate, time: form.time.value || null, type: form.type.value };
+    if (form.endDate.value && form.endDate.value < date) { $('err').textContent = 'The last day is before the first day.'; form.endDate.focus(); return; }
+    const fields = { title, date, endDate: lastDay() || null, time: (ui.timed && form.time.value) || null, type: form.type.value };
     if (!$('length-row').hidden) fields.durationMin = ui.length;
     const cur = ui.editId && store.get(ui.editId);
-    if (cur && form.done.checked) fields.status = 'done';
-    else if (cur && isDone(cur)) fields.status = 'open';
+    if (status) fields.status = status;
     if (ui.editId) store.update(ui.editId, fields);
     else {
       const added = store.add(fields);
@@ -1459,7 +1570,16 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     if (date < r.start || date > r.end) ui.anchor = date;
     dlg.close();
     render();
-    toast(ui.editId ? 'Saved.' : `Added “${title}”.`);
+    if (cur && status === 'done') toast(`Done: “${title}”.`, () => store.update(cur.id, { status: cur.status }));
+    else toast(ui.editId ? 'Saved.' : `Added “${title}”.`);
+  }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveForm();
+  });
+  $('done-btn').addEventListener('click', () => {
+    const it = store.get(ui.editId);
+    if (it) saveForm(isDone(it) ? 'open' : 'done');
   });
   $('delete').addEventListener('click', () => {
     const it = ui.editId && store.get(ui.editId);

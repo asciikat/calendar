@@ -17,6 +17,11 @@ booked. Typing it all, like `7am gym for 2 hours`, works too.
 The planner shows 7am to 7pm, and stretches if something falls outside that. Buttons above and
 below it open the rest of the day. Tap an empty time to jump there, or tap an event to change it.
 
+## Adding and changing an event
+The form asks one thing at a time, with buttons instead of boxes to fill in: what day (**Today**,
+**Tomorrow** or another), what time (or **All day**), how long and what colour. A line at the top
+says it back in plain words, like "Today, 2pm to 3pm". Teal always means "this one is picked".
+
 ## Moving events
 Drag an event to another day: with a mouse, press and move it; on a phone, press and hold,
 then move. Drop it on a day, or on an hour in the Day view to change its time. While
@@ -28,7 +33,7 @@ that pops up.
 Every event in the list has a round check box next to it, like a job on Mission Board. Tap it
 when the thing's done: the event stays where it is, crossed out, and the message that pops up
 can undo it. Tap the check again to un-tick it. In the **Show all days** grids, open an event
-and tick **Done** in the form. A done event syncs like any other change, and Mission Possible
+and tap **Done**. A done event syncs like any other change, and Mission Possible
 Pro's **Coming up** stops showing it.
 
 ## Sahara skin
