@@ -33,10 +33,11 @@ The form asks one thing at a time, with buttons instead of boxes to fill in: wha
 says it back in plain words, like "Today, 2pm to 3pm". Teal always means "this one is picked".
 
 ## Full screen
-The arrows button at the top fills the screen. Tap any empty bit of the screen to come back out (Esc
-and the button work too). Buttons, events, days, near misses, drags and scrolls don't count, and
-while you're typing the first tap only leaves the box. Inside Mission Possible the same tap closes
-Ezycal's window: Ezycal posts `{ source: 'easycal', type: 'empty-tap' }` to the page it's in.
+The arrows button at the top fills the screen, and Esc or the button comes back out.
+
+Inside Mission Possible Pro, a tap or click anywhere that isn't a button, an event, a day or a box
+closes Ezycal's window: Ezycal posts `{ source: 'easycal', type: 'empty-tap' }` to the page it's in,
+and Pro closes it. With a phone's keyboard up the first tap only puts that away.
 
 ## Moving events
 Drag an event to another day: with a mouse, press and move it; on a phone, press and hold,
