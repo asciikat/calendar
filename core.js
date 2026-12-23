@@ -752,17 +752,34 @@
         return blank();
       }
     }
-    function save() {
+    // Take in what another window has saved since (Ezycal open twice, or a to-do app putting
+    // something in the planner). Newest edit wins, like a sync. Returns what was saved there.
+    function pull() {
+      const out = { changed: false, settings: null };
+      if (!storage) return out;
+      let saved = null;
+      try { saved = JSON.parse(storage.getItem(key)); } catch (e) { return out; }
+      if (!saved || typeof saved !== 'object') return out;
+      const r = mergeItems(state.items, Array.isArray(saved.items) ? saved.items : Object.values(saved.items || {}));
+      out.changed = r.added + r.updated > 0;
+      out.settings = saved.settings || null;
+      return out;
+    }
+    // Every write starts from what's saved now, so one window never wipes out another's events.
+    // The view and other settings are only written by the window that changed them.
+    function save(type) {
       if (!storage) return;
+      const saved = type === 'clear' ? null : pull();
+      const settings = (type !== 'settings' && saved && saved.settings) || state.settings;
       try {
-        storage.setItem(key, JSON.stringify(state));
+        storage.setItem(key, JSON.stringify({ ...state, settings }));
         saveOk = true;
       } catch (e) {
         saveOk = false;
       }
     }
     function emit(change) { subs.forEach((fn) => fn(change)); }
-    function commit(change) { save(); emit(change); }
+    function commit(change) { save(change.type); emit(change); }
     function stamp(prev) {
       const t = clock();
       return prev && t <= prev ? prev + 1 : t;
@@ -849,6 +866,12 @@
       reload() {
         state = load();
         emit({ type: 'reload' });
+      },
+      // another window saved: show its changes here, keeping this window's own view
+      refresh() {
+        const { changed } = pull();
+        if (changed) emit({ type: 'reload' });
+        return changed;
       },
       canSave() { return saveOk; },
       subscribe(fn) {

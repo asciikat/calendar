@@ -1,16 +1,17 @@
 /* Easy Cal offline support. Network first, so an update is never stuck behind
    an old cache; the cache only answers when the network can't. */
-const CACHE = 'easycal-v4';
-const SHELL = ['./', 'index.html', 'core.js', 'sync.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'easycal-v5';
+const SHELL = ['./', 'index.html', 'core.js', 'sync.js', 'link.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
+// Only Ezycal's own old copies: the other apps on this site keep theirs in the same place.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('easycal-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

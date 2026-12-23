@@ -46,6 +46,26 @@ can undo it. Tap the check again to un-tick it. In the **Show all days** grids, 
 and tap **Done**. A done event syncs like any other change, and Mission Possible
 Pro's **Coming up** stops showing it.
 
+## To-dos from Mission Possible
+In Mission Possible Pro every to-do has **Add to day planner**: pick a day, a time (or the next free
+one) and how long. It lands here as a normal event you can move or change. Tick it off here and it's
+done there; finish it there and it's crossed out here. Un-tick it here and the to-do comes back.
+
+The link is `link.js`. Pro loads `core.js`, `sync.js` and `link.js` from `../calendar/`, and each
+to-do only remembers its event's id. Another to-do app on the same site can join in:
+
+```js
+const planner = EzycalLink.open({ onChange: () => { /* events changed: compare isDone() */ } });
+const { id, undo } = planner.plan('Buy a lamp'); // today, next free half hour; keep the id
+planner.plan('Buy a lamp', id, { day: '2026-10-02', time: '14:00', length: 60 }); // moves it there
+planner.place(id, { length: 60 }); // where it would go, and what's already on then
+planner.when(id);          // "2:15pm", or null when it isn't planned
+planner.isDone(id);        // ticked off in Ezycal?
+planner.setDone(id, true); // done in the to-do app
+planner.remove(id);        // take it out (planner.restore(id) puts it back)
+planner.connect(docRef);   // calendar/{uid} in Firestore, so other devices hear about it
+```
+
 ## Sahara skin
 Open Ezycal with `?theme=sahara` (e.g. `index.html?theme=sahara`, or `?embed=1&theme=sahara`
 inside another app) and it wears the Sahara app's look: night purple, a dotted background,
@@ -54,7 +74,8 @@ same events and sync; only the look changes. Mission Possible Pro's Sahara secti
 this way. Without the parameter Ezycal looks exactly as before.
 
 ## Data
-Saved in this browser. **Save backup** and **Load backup** (bottom of the page) move events
+Saved in this browser. Two windows of Ezycal open at once share their changes straight away, so
+neither saves over the other. **Save backup** and **Load backup** (bottom of the page) move events
 between devices by hand; loading merges.
 
 ## ☁️ Sync across your phone and other devices
