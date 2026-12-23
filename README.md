@@ -32,6 +32,12 @@ The form asks one thing at a time, with buttons instead of boxes to fill in: wha
 **Tomorrow** or another), what time (or **All day**), how long and what colour. A line at the top
 says it back in plain words, like "Today, 2pm to 3pm". Teal always means "this one is picked".
 
+## Full screen
+The arrows button at the top fills the screen. Tap any empty bit of the screen to come back out (Esc
+and the button work too). Buttons, events, days, near misses, drags and scrolls don't count, and
+while you're typing the first tap only leaves the box. Inside Mission Possible the same tap closes
+Ezycal's window: Ezycal posts `{ source: 'easycal', type: 'empty-tap' }` to the page it's in.
+
 ## Moving events
 Drag an event to another day: with a mouse, press and move it; on a phone, press and hold,
 then move. Drop it on a day, or on an hour in the Day view to change its time. While

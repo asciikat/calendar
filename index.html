@@ -1399,6 +1399,33 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     });
   }
 
+  // Tap an empty bit of the screen to close full screen: Ezycal's own, or the to-do app's window
+  // it's open in (that app is told, and closes it). Buttons, events, days and boxes don't count, and
+  // nor does a near miss, a drag, a scroll or a long press. With the phone's keyboard up, or
+  // something half typed, the first tap only leaves the box.
+  const IN_USE = 'a, button, input, select, textarea, label, form, dialog, [role="button"], [data-id], [data-day], [data-mini], [data-open-month], .toast, .drop-dock';
+  const inUse = (el) => !!el && !!el.closest(IN_USE);
+  let tapDown = null;
+  let usedAt = -Infinity;
+  document.addEventListener('pointerdown', (e) => {
+    const { target: t, clientX: x, clientY: y, timeStamp: at } = e;
+    tapDown = null;
+    if (inUse(t)) { usedAt = at; return; }
+    if (!e.isPrimary || e.button || at - usedAt < 500 || String(getSelection())) return;
+    const box = document.activeElement;
+    if (box && box.matches('input') && (e.pointerType !== 'mouse' || box.value)) return;
+    if ([[0, -12], [12, 0], [0, 12], [-12, 0]].some(([dx, dy]) => inUse(document.elementFromPoint(x + dx, y + dy)))) return;
+    if (t.clientWidth && x >= t.getBoundingClientRect().left + t.clientLeft + t.clientWidth) return; // the scrollbar
+    tapDown = { x, y, at };
+  }, true);
+  document.addEventListener('click', (e) => {
+    const d = tapDown;
+    tapDown = null;
+    if (!d || inUse(e.target) || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 10 || e.timeStamp - d.at >= 600 || String(getSelection())) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (window.parent !== window) window.parent.postMessage({ source: 'easycal', type: 'empty-tap' }, location.origin);
+  });
+
   // ── drag an event to another day ───────────────────────────────────────
   // Mouse: press and move. Touch: press and hold, then move (a quick swipe still scrolls).
   // Drop it on a day, on an hour in the day planner, on the Day before / Next day /
