@@ -724,6 +724,69 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 @media (min-width: 1280px) {
   .views button { font-size: 18px; letter-spacing: .08em; }
 }
+/* ── brain dump: fills the screen, with the three choices always in reach ── */
+.hero-btns { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.dump-btn { min-height: 50px; padding: 0 18px; border: 2px solid var(--gold); background: var(--shade); color: var(--gold); font: 800 18px/1 var(--font-hud); letter-spacing: .1em; text-transform: uppercase; }
+.dump-btn:hover { background: var(--asphalt-hi); }
+#dump { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; box-shadow: none; background: var(--night); }
+#dump[open] { display: flex; flex-direction: column; }
+#dump button { touch-action: manipulation; }
+#dump .dump-grip { touch-action: none; }
+.dump-head { flex: none; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1100px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.dump-head h2 { margin: 0; outline: none; font: 900 36px/1 var(--font-display); text-transform: uppercase; }
+.dump-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px max(16px, calc((100% - 1068px) / 2)) 28px; font-size: 17px; }
+.dump-body h3 { margin: 0 0 8px; font: 900 26px/1 var(--font-display); text-transform: uppercase; }
+.dump-body p { margin: 0 0 12px; }
+.dump-soft { color: var(--smog); }
+.dump-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.dump-body .btn { font-size: 17px; letter-spacing: .02em; text-transform: none; }
+#dump-go { min-height: 60px; padding: 0 26px; font-size: 22px; }
+#dump-mess { display: block; width: 100%; min-height: min(42dvh, 340px); margin-top: 12px; padding: 16px; border: 2px solid var(--dusk-ink); border-radius: 0; background: var(--asphalt); color: var(--ink); font: 500 20px/1.5 var(--font-body); resize: vertical; }
+.dump-cols { display: grid; gap: 26px; }
+.dump-cols > * { min-width: 0; }
+.dump-card { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; padding: 6px 4px 6px 12px; border: 2px solid var(--line); background: var(--asphalt); -webkit-user-select: none; user-select: none; }
+.dump-pic { flex: none; font-size: 28px; line-height: 1; }
+.dump-name { flex: 1; min-width: 0; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: 600 17px/1.3 var(--font-body); text-align: left; overflow-wrap: anywhere; }
+span.dump-name { min-height: 0; }
+.dump-name small { display: block; margin-bottom: 2px; color: var(--palm); font: 700 16px/1.2 var(--font-hud); }
+.dump-grip { flex: none; width: 44px; height: 48px; padding: 0; border: 0; background: none; color: var(--smog); font-size: 24px; touch-action: none; cursor: grab; }
+.dump-card .btn { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; font-size: 16px; }
+.dump-card.is-lit { border-color: var(--gold); background: var(--asphalt-hi); }
+.dump-card.is-big { padding-block: 16px; }
+.is-big .dump-pic { font-size: 50px; }
+.is-big input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 4px 0; border: 0; border-bottom: 2px dashed var(--smog); border-radius: 0; background: none; font: 700 21px/1.3 var(--font-body); -webkit-user-select: text; user-select: text; }
+.dump-card.is-block { border-color: transparent; background: #143631; }
+.dump-card.is-block.is-lit { border-color: var(--gold); }
+.dump-card.is-fixed { background: var(--asphalt-hi); }
+.dump-none { padding: 24px 16px; border: 2px dashed var(--line); color: var(--smog); text-align: center; }
+#dump-feel { margin-top: 20px; padding: 16px; background: #251b3d; }
+#dump-feel .dump-card { gap: 8px; margin: 0; padding: 6px 0; border: 0; background: none; }
+#dump-feel .dump-name { flex: 1 1 90px; }
+.dump-help { margin-bottom: 20px; padding: 16px; background: #3a1430; }
+.dump-help a { color: var(--gold); }
+#dump details { margin-top: 10px; padding: 0 14px; border: 1px solid var(--line); background: var(--asphalt); }
+#dump summary { min-height: 48px; padding: 12px 0; font-weight: 600; cursor: pointer; }
+.dump-raw { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--smog); }
+.dump-say { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 24px); max-width: 520px; margin: 8px auto; padding: 6px 6px 6px 16px; border-left: 4px solid var(--palm); background: var(--asphalt-hi); font-weight: 600; }
+.dump-dock { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px max(12px, calc((100% - 1068px) / 2)) calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.dump-dock button { min-height: 72px; padding: 4px; border: 0; background: var(--palm); color: var(--shade); font: 800 20px/1.1 var(--font-hud); }
+.dump-dock span { display: block; font-size: 24px; }
+.dump-dock [data-bin="later"] { background: var(--gold); }
+.dump-dock [data-bin="gone"] { background: var(--dusk-ink); }
+.dump-dock button:disabled, .dump-body .btn:disabled { opacity: .4; cursor: default; }
+#dump .is-over { outline: 4px solid var(--ink); outline-offset: -4px; opacity: 1; }
+.dump-ghost { position: fixed; z-index: 9; width: 270px; border-color: var(--gold); background: var(--asphalt-hi); opacity: .93; transform: rotate(-2deg); pointer-events: none; }
+@media (min-width: 760px) { .dump-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-height: 480px) { .dump-dock span { display: none; } .dump-dock button { min-height: 44px; } }
+@media (max-width: 640px) { .dump-btn { min-height: 46px; padding: 0 12px; font-size: 16px; } .hero:not(.embed *) .hero-btns { flex-direction: column; } }
+.sahara #dump { border: 0; box-shadow: none; }
+.sahara .dump-btn { border: 3px solid var(--gold); font: 400 10px/1 var(--sh-pixel); letter-spacing: 0; }
+.sahara .dump-head h2 { font: 400 16px/1.3 var(--sh-pixel); color: var(--neon); }
+.sahara .dump-body h3 { font: 400 12px/1.5 var(--sh-pixel); }
+.sahara .dump-body .btn { font-size: 10px; line-height: 1.4; }
+.sahara .dump-card, .sahara #dump-mess { border-color: var(--sh-border); }
+.sahara .dump-card.is-lit { border-color: var(--gold); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
@@ -734,10 +797,13 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   <header class="hero">
     <canvas id="sky" aria-hidden="true"></canvas>
     <h1>Easy <span>Cal</span></h1>
+    <div class="hero-btns">
+    <button class="dump-btn" type="button" id="dump-btn">Brain dump</button>
     <button class="add-btn" type="button" id="add-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       Add event
     </button>
+    </div>
   </header>
 
   <div class="bar">
@@ -870,6 +936,58 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   </form>
 </dialog>
 
+<!-- Brain dump: spill it all out, get a card for each thought, then give each one a home. It fills
+     the screen so nothing else is asking for attention. dump.js runs it. -->
+<dialog id="dump" aria-labelledby="dump-title">
+  <div class="dump-head">
+    <h2 id="dump-title" tabindex="-1">Brain dump</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="dump-body" id="dump-body">
+    <section id="dump-write">
+      <label for="dump-mess"><b>Get it out of your head.</b> Messy is fine. Spelling doesn’t matter.</label>
+      <textarea id="dump-mess" placeholder="Just start typing…"></textarea>
+      <div class="dump-row">
+        <button class="btn btn--primary" type="button" id="dump-go">Sort it for me</button>
+        <button class="btn" type="button" id="dump-back">Back to my cards</button>
+      </div>
+      <p class="dump-soft">Rather talk? Tap the mic on your phone’s keyboard.</p>
+      <p class="dump-soft">This stays on this device. Only what you put in Today goes in your calendar.</p>
+    </section>
+    <section id="dump-sort" hidden>
+      <div class="dump-help" id="dump-help" hidden>
+        <h3>That sounds really heavy</h3>
+        <p>You don’t have to sort anything right now. If you might be in danger, <b>call your local emergency number</b>, or message someone you trust.</p>
+        <p>Free helplines near you: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
+        <button class="btn" type="button" id="dump-help-hide">Hide this</button>
+      </div>
+      <div class="dump-cols">
+        <div>
+          <div id="dump-pile" data-bin="pile"></div>
+          <div id="dump-feel" hidden></div>
+        </div>
+        <div>
+          <div id="dump-today" data-bin="today"></div>
+          <div class="dump-row">
+            <button class="btn" type="button" id="dump-pick">You pick for me</button>
+            <button class="btn" type="button" id="dump-more">Dump more</button>
+            <button class="btn" type="button" id="dump-day">See my day</button>
+          </div>
+        </div>
+      </div>
+      <div id="dump-lists"></div>
+    </section>
+  </div>
+  <div class="dump-say" id="dump-say" role="status" hidden></div>
+  <div class="dump-dock" id="dump-dock" role="group" aria-label="Where does it go?" hidden>
+    <button type="button" data-bin="today"><span aria-hidden="true">☀️</span>Today</button>
+    <button type="button" data-bin="later"><span aria-hidden="true">🌙</span>Not today</button>
+    <button type="button" data-bin="gone"><span aria-hidden="true">🎈</span>Let it go</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <!-- shown while dragging an event: drop it here to nudge it by a day or a week -->
 <div class="drop-dock" id="drop-dock" aria-hidden="true" hidden>
@@ -879,6 +997,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 </div>
 
 <script src="core.js"></script>
+<script src="dump.js"></script>
 <!-- Optional cloud sync settings; see firebase-config.js. Missing file = sync stays off. -->
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
@@ -1759,6 +1878,14 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     toastTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, undo ? 6000 : 2500);
   }
 
+  // ── brain dump (dump.js) ───────────────────────────────────────────────
+  const dump = window.EasyDump && EasyDump.attach({
+    store, storage, dialog: $('dump'),
+    onSeeDay() { ui.anchor = todayISO(); ui.early = ''; store.setSettings({ view: 'day' }); window.scrollTo(0, 0); },
+  });
+  $('dump-btn').hidden = !dump;
+  $('dump-btn').addEventListener('click', () => { $('toast').hidden = true; dump.open(); });
+
   // ── backup ─────────────────────────────────────────────────────────────
   $('backup-save').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(store.exportData(), null, 2)], { type: 'application/json' });
@@ -1857,7 +1984,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
     lookedAt = Date.now();
     const newest = await siteVersion();
     if (!newest || newest === await loadedVersion) return;
-    if ($('dlg').open || composer.title.value || press || drag || document.fullscreenElement) return;
+    if ($('dlg').open || $('dump').open || composer.title.value || press || drag || document.fullscreenElement) return;
     location.reload();
   }
   document.addEventListener('visibilitychange', getNewest);

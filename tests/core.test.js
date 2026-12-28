@@ -785,3 +785,88 @@ test('an event that was deleted is told apart from one not heard of yet', () => 
   ok(!todo.isRemoved('no-such-event'));
   ok(!todo.isRemoved(null));
 });
+
+// ── brain dump ──
+const D = window.EasyDump;
+function dumped(words, h = 10) {
+  const t = { now: at(h) };
+  const storage = fakeStorage();
+  const cal = C.createStore({ storage, now: () => t.now, key: 'easycal.simple.v1' });
+  const dump = D.createDump({ store: cal, storage, now: () => t.now });
+  if (words) dump.sort(words);
+  const card = (text) => dump.state().cards.find((c) => c.t === text);
+  const ev = (title) => cal.all().find((it) => it.title === title);
+  const day = () => dump.today().map((x) => `${x.ev.time || 'any'} ${x.ev.title}`);
+  return { t, storage, cal, dump, card, ev, day };
+}
+test('a jumble becomes one card per thought', () => {
+  eq(D.splitThoughts('need to ring the doctor and theres no dog food and im so behind, rent is due, washing is everywhere gotta text mum back i cant think'),
+    ['Ring the doctor', 'Theres no dog food', 'Im so behind', 'Rent is due', 'Washing is everywhere', 'Text mum back', 'I cant think']);
+  eq(D.splitThoughts('buy milk and bread and call mum'), ['Buy milk and bread', 'Call mum']);
+  eq(D.splitThoughts('pay $1,200. meet at 10.30'), ['Pay $1,200', 'Meet at 10.30']);
+  eq(D.splitThoughts(' , and ... '), []);
+});
+test('feelings go on their own shelf, and heavy words are noticed', () => {
+  const { dump } = dumped('im so behind and pay rent');
+  eq(dump.state().cards.map((c) => c.bin), ['feel', 'pile']);
+  ok(!dump.state().heavy);
+  ok(D.isHeavy('i don’t want to be here'));
+  ok(D.isHeavy('dont want to live'));
+  ok(!D.isHeavy('kill the weeds'));
+  ok(dumped('i want to die and buy milk').dump.state().heavy);
+});
+test('cards put in today follow on from each other, around what is booked', () => {
+  const { cal, dump, card, day } = dumped('alpha, bravo, dentist 3pm');
+  cal.add({ title: 'Booked', date: '2026-10-01', time: '10:30', durationMin: 60 });
+  dump.move(card('Alpha').id, 'today');
+  dump.move(card('Bravo').id, 'today');
+  dump.move(card('Dentist 3pm').id, 'today');
+  eq(day(), ['10:00 Alpha', '10:30 Booked', '11:30 Bravo', '15:00 Dentist']);
+});
+test('a new order moves only the cards the brain dump placed', () => {
+  const { cal, dump, card, ev, day } = dumped('alpha, bravo, charlie');
+  ['Alpha', 'Bravo', 'Charlie'].forEach((n) => dump.move(card(n).id, 'today'));
+  cal.update(ev('Bravo').id, { time: '14:00' });
+  const undo = dump.move(ev('Charlie').id, 'today', ev('Alpha').id);
+  eq(day(), ['10:00 Charlie', '10:30 Alpha', '14:00 Bravo']);
+  undo();
+  eq(day(), ['10:00 Alpha', '11:00 Charlie', '14:00 Bravo']);
+});
+test('a longer card pushes the next one along', () => {
+  const { dump, card, ev, day } = dumped('alpha, bravo');
+  ['Alpha', 'Bravo'].forEach((n) => dump.move(card(n).id, 'today'));
+  dump.setLength(ev('Alpha').id, 60);
+  eq(day(), ['10:00 Alpha', '11:00 Bravo']);
+});
+test('taking a card out of today takes the event out, and undo puts it back', () => {
+  const { dump, card, ev, day } = dumped('alpha');
+  const putBack = dump.move(card('Alpha').id, 'today');
+  const undo = dump.move(ev('Alpha').id, 'later');
+  eq(day(), []);
+  eq(dump.state().cards.map((c) => [c.t, c.bin]), [['Alpha', 'later']]);
+  undo();
+  eq(day(), ['10:00 Alpha']);
+  eq(dump.state().cards, []);
+  putBack();
+  eq(day(), []);
+  eq(card('Alpha').bin, 'pile');
+});
+test('you pick for me puts one quick thing first', () => {
+  const { dump, card, day } = dumped('clean kitchen, alpha, text mum');
+  dump.move(card('Alpha').id, 'today');
+  dump.pick();
+  eq(day(), ['10:00 Text mum', '10:15 Alpha']);
+});
+test('with no room left tonight a card is on for any time today', () => {
+  const { t, dump, card, day } = dumped('alpha');
+  t.now = at(23, 50);
+  dump.move(card('Alpha').id, 'today');
+  eq(day(), ['any Alpha']);
+});
+test('the dump stays out of the calendar data and the backup', () => {
+  const { storage, cal, dump, card } = dumped('secret thought, pay rent');
+  dump.move(card('Pay rent').id, 'today');
+  ok(!storage.getItem('easycal.simple.v1').includes('ecret'));
+  ok(!JSON.stringify(cal.exportData()).includes('ecret'));
+  ok(storage.getItem('easycal.dump.v1').includes('ecret'));
+});
