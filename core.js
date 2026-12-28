@@ -216,6 +216,11 @@
     const ta = isTimed(a) ? timeToMin(a.time) : -1;
     const tb = isTimed(b) ? timeToMin(b.time) : -1;
     if (ta !== tb) return ta - tb;
+    // things that run over several days come first, so they line up from one day to the next
+    const ma = isMultiDay(a);
+    const mb = isMultiDay(b);
+    if (ma !== mb) return ma ? -1 : 1;
+    if (ma && a.date !== b.date) return a.date < b.date ? -1 : 1;
     return a.title.localeCompare(b.title);
   }
 
@@ -236,6 +241,32 @@
     }
     out.sort((x, y) => (x.iso < y.iso ? -1 : x.iso > y.iso ? 1 : compareItems(x.item, y.item)));
     return out;
+  }
+
+  // One row of days side by side (each a day's occurrences). Gives every event a lane, and a
+  // several-day event the same lane on every day it touches, so it can be drawn as one joined bar.
+  // Returns lanes per day: { o, span } where it starts in this row (span = days it runs for here),
+  // { o, span: 0 } on the days it carries on, and nothing where a lane is empty.
+  function rowLanes(days) {
+    const rows = days.map(() => []);
+    const free = (row) => { let l = 0; while (row[l]) l++; return l; };
+    days.forEach((occ, d) => {
+      const long = occ.filter((o) => o.dayCount > 1);
+      long.forEach((o) => {
+        if (rows[d].some((x) => x && x.o.item.id === o.item.id)) return;
+        const lane = free(rows[d]);
+        let span = 0;
+        for (let k = d; k < days.length; k++) {
+          const here = days[k].find((x) => x.item.id === o.item.id);
+          if (!here) break;
+          rows[k][lane] = { o: here, span: 0 };
+          span++;
+        }
+        rows[d][lane].span = span;
+      });
+      occ.filter((o) => o.dayCount === 1).forEach((o) => { rows[d][free(rows[d])] = { o, span: 1 }; });
+    });
+    return rows;
   }
 
   // ── ranges for the calendar views ────────────────────────────────────────
@@ -934,7 +965,7 @@
     daysInMonth, startOfMonth, endOfMonth, addMonths, timeToMin, minToTime, minutesOfDay, atTime,
     fmtTime, fmtDuration, fmtDay, fmtDateLong, fmtShortDate,
     newId, normalizeItem, itemEndDate, isMultiDay, isTimed, isVisible, durationOf, startMs, endMs,
-    covers, dueToSlip, shiftTime, moveToDate, dropPatch, compareItems, occurrences,
+    covers, dueToSlip, shiftTime, moveToDate, dropPatch, compareItems, occurrences, rowLanes,
     rangeFor, stepAnchor, rightNow, leaveAtMs, pickCandidates,
     busyBlocks, freeGaps, findSlot, assignLanes,
     DAY_START, DAY_END, MAX_LENGTH, stepDuration, nextStart, defaultLength, planWindow, closeness,

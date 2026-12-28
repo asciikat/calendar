@@ -381,7 +381,7 @@ form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 1
 .empty b { display: block; margin-bottom: 6px; font: 900 30px/1 var(--font-display); text-transform: uppercase; color: var(--ink); }
 
 /* ── full month grid ─────────────────────────────────────────────────── */
-.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--asphalt); }
+.grid { --pad: 4px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--asphalt); }
 .wd { padding: 8px 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 800 11px/1 var(--font-hud); letter-spacing: .14em; text-transform: uppercase; color: var(--smog); }
 .cell {
   display: flex;
@@ -389,7 +389,7 @@ form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 1
   gap: 3px;
   min-width: 0;
   min-height: 104px;
-  padding: 4px;
+  padding: var(--pad);
   border: 0;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -432,6 +432,42 @@ form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 1
 .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { filter: brightness(1.2); }
 .more { padding: 2px 4px; border: 0; background: none; color: var(--smog); font: 700 11px/1.2 var(--font-hud); text-transform: uppercase; text-align: left; }
+
+/* ── events over several days: one joined, solid bar ─────────────────── */
+.event.is-span { border-left-color: var(--bright); background: var(--bright); color: var(--shade); }
+.event.is-span .event-time { color: var(--shade); }
+.event-title small { display: block; font: 700 14px/1.2 var(--font-hud); letter-spacing: .04em; }
+/* in the lists its days are stuck together, with a rail in its colour down the side */
+.span-group { display: grid; grid-template-columns: repeat(var(--rails), 14px) minmax(0, 1fr); column-gap: 6px; }
+.span-group > :not(.span-rail) { grid-column: -2 / -1; }
+.span-group > .day + .day { border-top-width: 0; }
+.span-group > .month-head, .span-group > .sect-head { margin: 12px 0 6px; }
+.span-rail { border-radius: 7px; background: var(--bright); cursor: pointer; }
+.span-rail.is-in { border-top-left-radius: 0; border-top-right-radius: 0; }
+.span-rail.is-out { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.span-rail.is-done { opacity: .55; }
+/* in the grids it's a single bar laid across the days (--in / --out: 1 when it carries on past the row) */
+.chip.is-span {
+  --in: 0;
+  --out: 0;
+  position: relative;
+  z-index: 1;
+  left: calc(var(--in) * var(--pad) * -1);
+  width: calc(var(--n) * 100% + (var(--n) - 1) * (2 * var(--pad) + 1px) + (var(--in) + var(--out)) * var(--pad));
+  padding-inline: 9px;
+  border-left: 0;
+  border-radius: 12px;
+  background: var(--bright);
+  color: var(--shade);
+  font-weight: 800;
+}
+.chip.is-span.is-in { --in: 1; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.chip.is-span.is-out { --out: 1; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.chip.is-gap { visibility: hidden; }
+/* in the small month cards, a line runs from day to day */
+.md.is-run::before { content: ""; position: absolute; z-index: 1; bottom: 1px; left: 50%; width: calc(100% + 2px); height: 4px; background: var(--bright); pointer-events: none; }
+/* while dragging, the day under a bar is what counts, not the bar */
+.dragging .chip, .dragging .span-rail { pointer-events: none; }
 
 /* ── footer ──────────────────────────────────────────────────────────── */
 .sync { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: 100%; }
@@ -577,7 +613,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .sahara .add-btn, .sahara .btn--primary, .sahara .btn { font: 400 10px/1 var(--sh-pixel); letter-spacing: 0; }
 .sahara .field input, .sahara .field select { border: 2px solid var(--sh-border); background: var(--night); }
 .sahara .field input:focus, .sahara .field select:focus { border-color: var(--neon); }
-.sahara .event, .sahara .chip { border-left-width: 4px; }
+.sahara .event, .sahara .chip:not(.is-span) { border-left-width: 4px; }
+.sahara .span-rail, .sahara .chip.is-span { border-radius: 0; }
 .sahara .tick { border: 3px solid var(--sh-border); border-radius: 0; background: var(--night); color: var(--neon); }
 .sahara .tick[aria-pressed="true"] { border-color: var(--shade); background: var(--neon); color: var(--shade); box-shadow: 3px 3px 0 var(--shade); }
 .sahara .composer input { border: 2px solid var(--sh-border); }
@@ -657,7 +694,8 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   .day { grid-template-columns: 64px minmax(0, 1fr); }
   .day-num { font-size: 32px; }
   .event { grid-template-columns: 64px minmax(0, 1fr); }
-  .cell { min-height: 62px; padding: 2px; }
+  .grid { --pad: 2px; }
+  .cell { min-height: 62px; }
   .cell-num { font-size: 15px; min-width: 26px; padding: 4px; }
   /* no clock icon on a phone: tapping the box opens the picker, and the time needs the room */
   .time-row input::-webkit-calendar-picker-indicator { display: none; }
@@ -665,6 +703,10 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   /* on a phone the grid shows colour bars; tap the day to see them in a list */
   .chip { min-height: 7px; height: 7px; padding: 0; border: 0; background: var(--t); pointer-events: none; }
   .chip em, .chip span { display: none; }
+  /* a joined bar has room for its name. Everything else in its lane leaves the same height */
+  .chip.is-span { height: 18px; padding: 0 5px; background: var(--bright); font-size: 11px; line-height: 18px; pointer-events: auto; }
+  .chip.is-span span { display: block; }
+  .chip.is-tall { margin-bottom: 11px; }
   .more { font-size: 10px; padding: 0 2px; }
 }
 /* a computer or a tablet on its side: use the width. Bigger text and buttons, and a day has the
@@ -704,7 +746,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 
   /* lists of days sit two across; today and tomorrow get the full width */
   #cal .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-  #cal .days > .month-head, #cal .days > .sect-head, #cal .days > .is-today, #cal .days > .is-tomorrow + .day { grid-column: 1 / -1; }
+  #cal .days > .month-head, #cal .days > .sect-head, #cal .days > .span-group, #cal .days > .is-today, #cal .days > .is-tomorrow + .day { grid-column: 1 / -1; }
   .day { grid-template-columns: 96px minmax(0, 1fr); }
   .day-wd { font-size: 14px; }
   .day-num { font-size: 50px; }
@@ -712,6 +754,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   .event-time { font-size: 16px; }
   .event-time small { font-size: 14px; }
   .event-title { font-size: 20px; }
+  .event-title small { font-size: 16px; }
   .tick { width: 52px; height: 52px; }
   .none { font-size: 17px; }
   .wd { font-size: 14px; }
@@ -1160,8 +1203,18 @@ span.dump-name { min-height: 0; }
   const doneCls = (it) => (isDone(it) ? ' is-done' : '');
 
   function timeLabel(it, o) {
-    if (o.dayCount > 1) return `${o.dayIndex} of ${o.dayCount}`;
+    if (o.dayCount > 1) return `Day ${o.dayIndex} of\u00a0${o.dayCount}`;
     return it.time ? C.fmtTime(C.timeToMin(it.time)) : 'All day';
+  }
+  // the look of an event over several days: which ends carry on out of sight, and its dates
+  const spanCls = (o) => (o.dayCount > 1 ? ' is-span' : '');
+  const endsCls = (first, last) => `${first.dayIndex > 1 ? ' is-in' : ''}${last.dayIndex < last.dayCount ? ' is-out' : ''}`;
+  function spanDates(o) {
+    if (o.dayCount < 2) return '';
+    const a = C.fromISO(o.item.date);
+    const b = C.fromISO(C.itemEndDate(o.item));
+    const month = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? '' : ` ${C.MON_SHORT[a.getMonth()]}`;
+    return `<small>${C.WD_SHORT[a.getDay()]} ${a.getDate()}${month} to ${C.WD_SHORT[b.getDay()]} ${b.getDate()} ${C.MON_SHORT[b.getMonth()]}</small>`;
   }
   function titleFor(v, r) {
     const a = C.fromISO(r.start);
@@ -1259,30 +1312,54 @@ span.dump-name { min-height: 0; }
     let afterTomorrow = false;
     let lastMonth = '';
     let html = `${toggle}<div class="days">`;
+    // days that share a several-day event are stuck together, with a rail for each such event
+    let group = null;
+    let prev = null; // the day before, if it's shown
+    const add = (piece) => { if (group) { group.row++; group.html += piece.replace('>', ` style="grid-row:${group.row}">`); } else html += piece; };
+    const closeGroup = () => {
+      if (!group) return;
+      const { rails } = group;
+      const lanes = Math.max(...rails.map((x) => x.lane)) + 1;
+      html += `<div class="span-group" style="--rails:${lanes}">${group.html}${rails.map((x) => `<div class="span-rail${endsCls(x.first, x.last)}${doneCls(x.last.item)}" aria-hidden="true" data-open="${esc(x.last.item.id)}" data-type="${x.last.item.type}" title="${esc(x.last.item.title)}" style="grid-area:${x.from} / ${x.lane + 1} / ${x.to + 1}"></div>`).join('')}</div>`;
+      group = null;
+    };
     byDay.forEach((occ, iso) => {
       const d = C.fromISO(iso);
+      const long = v === 'day' ? [] : occ.filter((o) => o.dayCount > 1);
+      if (group && !(prev === C.addDays(iso, -1) && long.some((o) => group.rails.some((x) => x.to === group.row && x.last.item.id === o.item.id)))) closeGroup();
+      prev = iso;
       if (heads && iso.slice(0, 7) !== lastMonth) {
         lastMonth = iso.slice(0, 7);
-        html += `<h3 class="month-head">${C.MON_LONG[d.getMonth()]} ${d.getFullYear()}</h3>`;
+        add(`<h3 class="month-head">${C.MON_LONG[d.getMonth()]} ${d.getFullYear()}</h3>`);
       }
       if (iso === tomorrow) {
-        html += '<h4 class="sect-head is-tomorrow">Tomorrow</h4>';
+        add('<h4 class="sect-head is-tomorrow">Tomorrow</h4>');
         afterTomorrow = true;
       } else if (afterTomorrow && iso > tomorrow) {
-        html += '<h4 class="sect-head">Later</h4>';
+        add('<h4 class="sect-head">Later</h4>');
         afterTomorrow = false;
       }
       const cls = ['day'];
       if (iso === today) cls.push('is-today');
       if (iso < today) cls.push('is-past');
-      html += `<div class="${cls.join(' ')}" data-drop-day="${iso}">
+      if (long.length && !group) group = { html: '', row: 0, rails: [] };
+      add(`<div class="${cls.join(' ')}" data-drop-day="${iso}">
         <div class="day-date"><span class="day-wd">${iso === today ? 'Today' : C.WD_SHORT[d.getDay()]}</span><span class="day-num">${d.getDate()}</span></div>
         ${!occ.length ? '<p class="none">Nothing on tomorrow</p>' : `<ul class="events">${occ.map((o) => `<li class="ev-row${doneCls(o.item)}">
           <button class="tick" type="button" data-tick="${esc(o.item.id)}" aria-pressed="${isDone(o.item)}" aria-label="Done: ${esc(o.item.title)}">${TICK}</button>
-          <button class="event" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
-          <span class="event-time">${timeLabel(o.item, o)}${v === 'day' && C.isTimed(o.item) ? `<small>${C.fmtDuration(C.durationOf(o.item))}</small>` : ''}</span><span class="event-title">${esc(o.item.title)}</span></button></li>`).join('')}</ul>`}
-      </div>`;
+          <button class="event${spanCls(o)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
+          <span class="event-time">${timeLabel(o.item, o)}${v === 'day' && C.isTimed(o.item) ? `<small>${C.fmtDuration(C.durationOf(o.item))}</small>` : ''}</span><span class="event-title">${esc(o.item.title)}${spanDates(o)}</span></button></li>`).join('')}</ul>`}
+      </div>`);
+      long.forEach((o) => {
+        const rail = group.rails.find((x) => x.last.item.id === o.item.id);
+        if (rail) { rail.to = group.row; rail.last = o; return; }
+        let lane = 0;
+        const busy = (x) => x.lane === lane && (x.to === group.row || long.some((y) => y.item.id === x.last.item.id));
+        while (group.rails.some(busy)) lane++;
+        group.rails.push({ lane, from: group.row, to: group.row, first: o, last: o });
+      });
     });
+    closeGroup();
     return `${html}</div>${banner}`;
   }
 
@@ -1361,8 +1438,8 @@ span.dump-name { min-height: 0; }
     const y = (min) => (min - win.from) / 60 * HOUR;
 
     let html = '<div class="planner">';
-    html += `<div class="plan-allday" data-drop-day="${iso}" data-drop-allday>${allDay.map((o) => `<button class="event${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
-          <span class="event-time">${timeLabel(o.item, o)}</span><span class="event-title">${esc(o.item.title)}</span></button>`).join('')}</div>`;
+    html += `<div class="plan-allday" data-drop-day="${iso}" data-drop-allday>${allDay.map((o) => `<button class="event${spanCls(o)}${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}">
+          <span class="event-time">${timeLabel(o.item, o)}</span><span class="event-title">${esc(o.item.title)}${spanDates(o)}</span></button>`).join('')}</div>`;
     const top = [];
     const live = now != null && now >= C.DAY_START + 60;
     if (win.from > C.DAY_START) top.push(['day', 'Show earlier today']);
@@ -1499,20 +1576,34 @@ span.dump-name { min-height: 0; }
     toast(`Added “${title}”. Next: ${C.fmtTime(plan().start)}.`, () => store.remove(it.id));
   });
 
-  function cell(iso, byDay, today, label) {
-    const occ = byDay.get(iso) || [];
+  // one row of the grid: seven days side by side (null = not in this month). An event over several
+  // days is one bar, drawn from its first day here and laid across the rest
+  function gridRow(isos, byDay, today, labelled) {
+    const lanes = C.rowLanes(isos.map((iso) => (iso && byDay.get(iso)) || []));
+    const tall = [0, 1, 2].map((l) => lanes.some((day) => day[l] && day[l].o.dayCount > 1));
+    return isos.map((iso, i) => (iso ? cell(iso, lanes, i, tall, today, labelled(iso)) : '<div class="cell blank" aria-hidden="true"></div>')).join('');
+  }
+  function cell(iso, lanes, i, tall, today, label) {
+    const day = lanes[i];
+    const count = day.filter(Boolean).length;
     const d = C.fromISO(iso);
     const cls = ['cell'];
     if (iso === today) cls.push('is-today');
     if (iso < today) cls.push('is-past');
-    if (!occ.length) cls.push('empty-day');
-    const chips = occ.slice(0, 3).map((o) => {
-      const t = o.dayCount > 1 ? '' : o.item.time ? `<em>${C.fmtTime(C.timeToMin(o.item.time))}</em>` : '';
-      return `<button class="chip${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}" title="${esc(o.item.title)}">${t}<span>${esc(o.item.title)}</span></button>`;
+    if (!count) cls.push('empty-day');
+    const chips = Array.from(day.slice(0, 3), (x, l) => {
+      const low = tall[l] ? ' is-tall' : '';
+      if (!x || !x.span) return `<span class="chip is-gap${low}" aria-hidden="true"><span>&nbsp;</span></span>`;
+      const { o, span } = x;
+      const long = o.dayCount > 1;
+      const t = !long && o.item.time ? `<em>${C.fmtTime(C.timeToMin(o.item.time))}</em>` : '';
+      const look = long ? `${spanCls(o)}${endsCls(o, lanes[i + span - 1][l].o)}` : low;
+      return `<button class="chip${look}${doneCls(o.item)}" type="button" data-type="${o.item.type}" data-id="${esc(o.item.id)}"${long ? ` data-span="${span}" style="--n:${span}" aria-label="${esc(o.item.title)}, ${o.dayCount} days, until ${C.fmtDateLong(C.itemEndDate(o.item))}"` : ''} title="${esc(o.item.title)}">${t}<span>${esc(o.item.title)}</span></button>`;
     }).join('');
-    const more = occ.length > 3 ? `<span class="more">+${occ.length - 3} more</span>` : '';
+    const hidden = day.slice(3).filter(Boolean).length;
+    const more = hidden ? `<span class="more">+${hidden} more</span>` : '';
     return `<div class="${cls.join(' ')}" data-drop-day="${iso}">
-      <button class="cell-num" type="button" data-day="${iso}" aria-label="${C.fmtDateLong(iso)}${iso === today ? ', today' : ''}${occ.length ? `, ${occ.length} event${occ.length > 1 ? 's' : ''}` : ''}. Add an event">${label ? `<span class="cell-mon">${C.MON_SHORT[d.getMonth()]} </span>` : ''}${d.getDate()}</button>
+      <button class="cell-num" type="button" data-day="${iso}" aria-label="${C.fmtDateLong(iso)}${iso === today ? ', today' : ''}${count ? `, ${count} event${count > 1 ? 's' : ''}` : ''}. Add an event">${label ? `<span class="cell-mon">${C.MON_SHORT[d.getMonth()]} </span>` : ''}${d.getDate()}</button>
       ${chips}${more}</div>`;
   }
   function weekdayHeads() {
@@ -1524,8 +1615,9 @@ span.dump-name { min-height: 0; }
   // a week or two: one row per week
   function weekGrid(r, byDay, today) {
     let html = `<div class="grid">${weekdayHeads()}`;
-    for (let iso = r.start, i = 0; iso <= r.end; iso = C.addDays(iso, 1), i++) {
-      html += cell(iso, byDay, today, i === 0 || iso.endsWith('-01'));
+    for (let iso = r.start; iso <= r.end; iso = C.addDays(iso, 7)) {
+      const week = Array.from({ length: 7 }, (_, i) => C.addDays(iso, i));
+      html += gridRow(week, byDay, today, (day) => day === r.start || day.endsWith('-01'));
     }
     return `${html}</div>`;
   }
@@ -1538,10 +1630,11 @@ span.dump-name { min-height: 0; }
     const days = C.daysInMonth(y, m);
     const lead = (d0.getDay() - WEEK_START + 7) % 7;
     let html = `<div class="grid">${weekdayHeads()}`;
-    for (let i = 0; i < lead; i++) html += '<div class="cell blank" aria-hidden="true"></div>';
-    for (let day = 1; day <= days; day++) html += cell(`${y}-${C.pad2(m)}-${C.pad2(day)}`, byDay, today, false);
-    const tail = (7 - ((lead + days) % 7)) % 7;
-    for (let i = 0; i < tail; i++) html += '<div class="cell blank" aria-hidden="true"></div>';
+    for (let first = 1 - lead; first <= days; first += 7) {
+      const week = Array.from({ length: 7 }, (_, i) => first + i)
+        .map((day) => (day < 1 || day > days ? null : `${y}-${C.pad2(m)}-${C.pad2(day)}`));
+      html += gridRow(week, byDay, today, () => false);
+    }
     html += '</div>';
     return withTitle ? `<section><h3 class="month-head">${C.MON_LONG[m - 1]} ${y}</h3>${html}</section>` : html;
   }
@@ -1562,8 +1655,11 @@ span.dump-name { min-height: 0; }
         const cls = ['md'];
         if (occ.length) cls.push('has');
         if (iso === today) cls.push('is-today');
+        // joined to the next day when something runs over both (not across the end of a row)
+        const long = occ.find((o) => o.dayCount > 1 && o.dayIndex < o.dayCount) || occ.find((o) => o.dayCount > 1);
+        if (long && long.dayIndex < long.dayCount && day < C.daysInMonth(y, m) && (lead + day) % 7) cls.push('is-run');
         const names = occ.map((o) => o.item.title).join(', ');
-        cells += `<button class="${cls.join(' ')}" type="button" ${occ.length ? `data-type="${occ[0].item.type}" title="${esc(names)}"` : ''} data-mini="${iso}" aria-label="${C.fmtDateLong(iso)}${occ.length ? `: ${esc(names)}` : ''}">${day}</button>`;
+        cells += `<button class="${cls.join(' ')}" type="button" ${occ.length ? `data-type="${(long || occ[0]).item.type}" title="${esc(names)}"` : ''} data-mini="${iso}" aria-label="${C.fmtDateLong(iso)}${occ.length ? `: ${esc(names)}` : ''}">${day}</button>`;
       }
       html += `<div class="mini ${today.slice(0, 7) === m0.slice(0, 7) ? 'is-now' : ''}">
         <button class="mini-title" type="button" data-open-month="${m0}">${C.MON_LONG[m - 1]}${m === 1 || m0 === r.start ? ` <span style="color:var(--dim)">${y}</span>` : ''}</button>
@@ -1583,6 +1679,8 @@ span.dump-name { min-height: 0; }
     if (tick) { toggleDone(tick); return; }
     const ev = e.target.closest('[data-id]');
     if (ev) { openForm(ev.dataset.id); return; }
+    const rail = e.target.closest('[data-open]');
+    if (rail) { openForm(rail.dataset.open); return; }
     // an empty half hour moves the bar there, ready to type
     const slot = e.target.closest('[data-slot-time]');
     if (slot) {
@@ -1681,7 +1779,7 @@ span.dump-name { min-height: 0; }
   // second half of a double-click, doesn't count. On a touch screen nor does a long press, and with
   // the keyboard up or text selected the first tap only puts that away.
   if (window.parent !== window) {
-    const IN_USE = 'a, button, input, select, textarea, label, dialog, [role="button"], [data-id], [data-day], [data-slot-time], [data-mini], [data-open-month], .toast, .drop-dock';
+    const IN_USE = 'a, button, input, select, textarea, label, dialog, [role="button"], [data-id], [data-open], [data-day], [data-slot-time], [data-mini], [data-open-month], .toast, .drop-dock';
     const NO_KEYBOARD = '[type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"]';
     const inUse = (el) => !!el && !!el.closest(IN_USE);
     let down = null;
@@ -1728,6 +1826,9 @@ span.dump-name { min-height: 0; }
     if (!it || !p.el.isConnected) return;
     const src = p.el.closest('[data-drop-day],[data-drop-plan]');
     const r = p.el.getBoundingClientRect();
+    // a joined bar sits in its first day: work out which of its days was grabbed
+    const along = p.el.dataset.span ? Math.min(p.el.dataset.span - 1, Math.max(0, Math.floor((p.dx / r.width) * p.el.dataset.span))) : 0;
+    const grabbed = C.addDays(src ? src.dataset.dropDay || src.dataset.dropPlan : it.date, along);
     const ghost = p.el.cloneNode(true);
     ghost.removeAttribute('data-id');
     ghost.classList.add('drag-ghost');
@@ -1740,7 +1841,7 @@ span.dump-name { min-height: 0; }
     dock.hidden = false;
     drag = {
       id: it.id, el: p.el, ghost, dx: p.dx, dy: p.dy, x, y,
-      from: src ? src.dataset.dropDay || src.dataset.dropPlan : it.date,
+      from: grabbed,
       target: null, planMin: null, mark: null, flip: 0, flipDir: 0, raf: 0,
     };
     if (p.touch && navigator.vibrate) navigator.vibrate(15);

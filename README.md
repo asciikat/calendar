@@ -8,6 +8,18 @@ When the week or month you're looking at includes today, the list starts at toda
 days stay tucked behind **Show earlier days** at the top. The **Show all days** grid is
 unchanged.
 
+## Things that run over several days
+A trip or anything else with an **Until** date looks like one thing, not a copy on each day. It's solid
+colour with dark words, so it stands out from one-day events.
+
+- **Lists:** its days are stuck together with a rail in its colour down the side. Each day says which one
+  it is (**Day 2 of 4**) and the dates it runs between.
+- **Show all days** grids: one bar laid across the days, with its name on it, on a phone too. A square end
+  means it carries on into the next or last row.
+- **6 months** and **Year**: a line joins the days.
+
+Grab the bar by any of its days to move the whole thing.
+
 ## Planning a day
 The **Today** and **Tomorrow** tabs plan a day in order. Type what's first, pick how long
 (**15m**, **30m**, **1h**, or **−** / **+**) and tap **Add**. The next one picks up
