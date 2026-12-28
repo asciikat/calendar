@@ -1004,3 +1004,25 @@ test('a new day starts clean but keeps the person, and none of it is in the cale
   const s = rough.view().state;
   eq([s.on, s.basics, s.who, s.num], [false, {}, 'Jo', '555 0142']);
 });
+
+// ── events over several days, as joined bars ──
+const lanesFor = (items, from, days = 7) => {
+  const list = C.occurrences(items.map(item), from, C.addDays(from, days - 1));
+  return C.rowLanes(Array.from({ length: days }, (_, i) => list.filter((o) => o.iso === C.addDays(from, i))))
+    .map((day) => Array.from(day, (x) => (x ? `${x.o.item.title}${x.span}` : '-')).join(' '));
+};
+test('a several-day event keeps one lane and says how far it runs', () => {
+  eq(lanesFor([
+    { title: 'Trip', date: '2026-10-06', endDate: '2026-10-08' },
+    { title: 'Fair', date: '2026-10-07', endDate: '2026-10-09' },
+    { title: 'Gym', date: '2026-10-08', time: '09:00' },
+    { title: 'Bins', date: '2026-10-09' },
+  ], '2026-10-05'), ['', 'Trip3', 'Trip0 Fair3', 'Trip0 Fair0 Gym1', 'Bins1 Fair0', '', '']);
+});
+test('a bar that started before the row, or runs past it, is cut to the row', () => {
+  eq(lanesFor([{ title: 'Trip', date: '2026-10-01', endDate: '2026-10-20' }], '2026-10-05', 3), ['Trip3', 'Trip0', 'Trip0']);
+});
+test('several-day events come first in a day', () => {
+  const list = [{ title: 'A' , date: '2026-10-06' }, { title: 'Z', date: '2026-10-05', endDate: '2026-10-06' }].map(item);
+  eq(C.occurrences(list, '2026-10-06', '2026-10-06').map((o) => o.item.title), ['Z', 'A']);
+});
