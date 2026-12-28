@@ -265,13 +265,24 @@ form.composer { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 10px 1
 .plan-slot { position: absolute; left: 60px; right: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .plan-slot:hover, .plan-slot:focus-visible { background: color-mix(in srgb, var(--neon) 6%, transparent); }
 .plan-lanes { position: absolute; top: 0; bottom: 0; left: 60px; right: 6px; pointer-events: none; }
-.plan-ev { position: absolute; display: flex; flex-direction: column; gap: 2px; overflow: hidden; padding: 4px 6px; border: 0; border-left: 3px solid var(--t); background: var(--t-bg); color: var(--ink); text-align: left; font: 700 13px/1.2 var(--font-body); pointer-events: auto; }
-/* half an hour or less: time and name on one line */
-.plan-ev.is-short { flex-direction: row; align-items: center; gap: 6px; padding: 0 6px; font-size: 12px; line-height: 1; }
-.plan-ev.is-short span { white-space: nowrap; }
-.plan-ev:hover { filter: brightness(1.15); }
-.plan-ev em { font: 800 11px/1 var(--font-hud); letter-spacing: .06em; font-style: normal; color: var(--t); }
+/* bright blocks with dark, heavy words. fitWords() sets --size: bigger the nearer it is to
+   the time, and never bigger than the block has room for */
+.plan-ev { --size: 15px; position: absolute; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: hidden; padding: 3px 7px; border: 0; background: var(--bright, #b18cff); color: var(--shade); text-align: left; font: 800 var(--size)/1.08 var(--font-hud); pointer-events: auto; box-shadow: inset 0 0 0 1px rgba(5, 4, 10, .35); }
+.plan-ev > div { display: flow-root; }
+.plan-ev:hover { filter: brightness(1.08); }
+.plan-ev:focus-visible { outline-offset: -3px; outline-color: var(--shade); }
+.plan-ev em { margin-right: .35em; font-size: max(13px, .72em); font-style: normal; white-space: nowrap; }
+.plan-ev:not(.is-short) em { display: block; }
 .plan-ev span { overflow-wrap: anywhere; }
+.plan-ev.is-short { justify-content: center; }
+.plan-ev.is-over { opacity: .6; }
+/* what's on now, or up next */
+.plan-ev.is-next { z-index: 1; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px var(--shade); padding-inline: 9px; }
+[data-type="personal"] { --bright: #b18cff; }
+[data-type="appointment"] { --bright: #2ee6c8; }
+[data-type="health"] { --bright: #7cf29a; }
+[data-type="task"] { --bright: #ffd166; }
+[data-type="adventure"] { --bright: #ff9b3d; }
 .fs-btn { margin-left: auto; }
 .fs-btn .ico-exit { display: none; }
 .fs-btn[aria-pressed="true"] .ico-enter { display: none; }
@@ -566,7 +577,7 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .sahara .add-btn, .sahara .btn--primary, .sahara .btn { font: 400 10px/1 var(--sh-pixel); letter-spacing: 0; }
 .sahara .field input, .sahara .field select { border: 2px solid var(--sh-border); background: var(--night); }
 .sahara .field input:focus, .sahara .field select:focus { border-color: var(--neon); }
-.sahara .event, .sahara .chip, .sahara .plan-ev { border-left-width: 4px; }
+.sahara .event, .sahara .chip { border-left-width: 4px; }
 .sahara .tick { border: 3px solid var(--sh-border); border-radius: 0; background: var(--night); color: var(--neon); }
 .sahara .tick[aria-pressed="true"] { border-color: var(--shade); background: var(--neon); color: var(--shade); box-shadow: 3px 3px 0 var(--shade); }
 .sahara .composer input { border: 2px solid var(--sh-border); }
@@ -688,9 +699,6 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
   .composer .length output { min-width: 72px; font-size: 20px; }
 
   .plan-label { font-size: 15px; }
-  .plan-ev { padding: 8px 12px; font-size: 19px; }
-  .plan-ev.is-short { padding: 0 12px; font-size: 18px; }
-  .plan-ev em { font-size: 15px; }
   .plan-next, .plan-drop { padding: 8px 12px; font-size: 16px; }
   .plan-more { min-height: 52px; font-size: 16px; }
 
@@ -728,9 +736,9 @@ form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .hero-btns { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .dump-btn { min-height: 50px; padding: 0 18px; border: 2px solid var(--gold); background: var(--shade); color: var(--gold); font: 800 18px/1 var(--font-hud); letter-spacing: .1em; text-transform: uppercase; }
 .dump-btn:hover { background: var(--asphalt-hi); }
-#dump { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; box-shadow: none; background: var(--night); }
-#dump[open] { display: flex; flex-direction: column; }
-#dump button { touch-action: manipulation; }
+#dump, #rough { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; box-shadow: none; background: var(--night); }
+#dump[open], #rough[open] { display: flex; flex-direction: column; }
+#dump button, #rough button { touch-action: manipulation; }
 #dump .dump-grip { touch-action: none; }
 .dump-head { flex: none; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1100px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
 .dump-head h2 { margin: 0; outline: none; font: 900 36px/1 var(--font-display); text-transform: uppercase; }
@@ -779,13 +787,61 @@ span.dump-name { min-height: 0; }
 @media (min-width: 760px) { .dump-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-height: 480px) { .dump-dock span { display: none; } .dump-dock button { min-height: 44px; } }
 @media (max-width: 640px) { .dump-btn { min-height: 46px; padding: 0 12px; font-size: 16px; } .hero:not(.embed *) .hero-btns { flex-direction: column; } }
-.sahara #dump { border: 0; box-shadow: none; }
+.sahara #dump, .sahara #rough { border: 0; box-shadow: none; }
 .sahara .dump-btn { border: 3px solid var(--gold); font: 400 10px/1 var(--sh-pixel); letter-spacing: 0; }
 .sahara .dump-head h2 { font: 400 16px/1.3 var(--sh-pixel); color: var(--neon); }
 .sahara .dump-body h3 { font: 400 12px/1.5 var(--sh-pixel); }
 .sahara .dump-body .btn { font-size: 10px; line-height: 1.4; }
 .sahara .dump-card, .sahara #dump-mess { border-color: var(--sh-border); }
 .sahara .dump-card.is-lit { border-color: var(--gold); }
+
+/* ── bad brain day: bright and bold, and the nearer it is the bigger it gets (--near, 0 to 1) ── */
+.rough-open { display: block; width: 100%; min-height: 54px; border: 2px solid var(--gold); background: none; color: var(--gold); font: 800 20px/1 var(--font-hud); letter-spacing: .04em; }
+.rough-open:hover { background: rgba(255, 209, 102, .1); }
+.embed .rough-open { grid-column: 1 / -1; }
+#rough .dump-head, #rough .dump-body > * { max-width: 620px; margin-inline: auto; }
+#rough .dump-body section { margin-top: 26px; }
+.rough-card { --near: 0; display: grid; gap: 10px; padding: 18px; background: var(--bright, #b18cff); color: var(--shade); text-align: center; }
+.rough-card.is-rest { background: #8ecbff; }
+.rough-pic { font-size: 80px; line-height: 1.2; }
+.rough-card p { margin: 0; font-weight: 700; }
+.dump-body .rough-card h3 { margin: 0; font: 900 calc(38px + 26px * var(--near))/1 var(--font-display); overflow-wrap: anywhere; }
+.rough-when { font: 800 calc(20px + 14px * var(--near))/1.1 var(--font-hud); }
+.rough-when b { font-weight: 800; text-transform: uppercase; }
+.rough-btn { min-height: 54px; padding: 0 14px; border: 2px solid var(--shade); background: transparent; color: var(--shade); font: 800 20px/1.1 var(--font-hud); }
+.rough-btn:hover { background: rgba(5, 4, 10, .12); }
+.rough-btn.is-main { min-height: 70px; background: var(--shade); color: #fff; font-size: 28px; }
+.rough-two { display: flex; gap: 10px; }
+.rough-two > * { flex: 1; }
+.rough-card :focus-visible, .rough-booked :focus-visible { outline-color: var(--shade); }
+.rough-booked { --near: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; padding: 14px; background: var(--bright, #b18cff); color: var(--shade); }
+.rough-booked > div { flex: 1 1 190px; min-width: 0; }
+.dump-body .rough-booked p { margin: 0 0 2px; }
+.rough-booked strong { display: block; font: 900 calc(24px + 32px * var(--near))/1 var(--font-display); overflow-wrap: anywhere; }
+#rough-basics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#rough-basics button { min-height: 96px; padding: 6px 2px; border: 3px solid transparent; background: #6fd3ff; color: var(--shade); font: 800 17px/1.1 var(--font-hud); }
+#rough-basics button:nth-child(2) { background: #ff9b3d; }
+#rough-basics button:nth-child(3) { background: #ff8fb8; }
+#rough-basics button:nth-child(4) { background: #2ee6c8; }
+#rough-basics button:nth-child(5) { background: #ffd166; }
+#rough-basics span { display: block; font-size: 32px; line-height: 1.25; }
+#rough-basics button[aria-pressed="true"][data-do] { border-color: var(--cash); background: #143631; color: #fff; }
+#rough-basics small { display: block; color: var(--cash); font-size: 15px; }
+.rough-wait { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rough-wait p { margin: 0; font-weight: 600; }
+.rough-who { padding: 14px; background: #251b3d; }
+.rough-who strong { display: block; font: 900 30px/1 var(--font-display); }
+.rough-who span { font-weight: 700; color: var(--gold); }
+#rough .dump-head h2 { font-size: 30px; }
+.sahara #rough .dump-head h2 { font-size: 13px; }
+#rough-off { flex: none; white-space: nowrap; }
+#rough a.btn { text-decoration: none; }
+#rough-form { padding: 14px; background: #251b3d; }
+#rough-form label { display: grid; gap: 4px; font-weight: 600; }
+#rough-form input { min-height: 50px; padding: 8px 12px; border: 1px solid var(--smog); border-radius: 0; background: var(--night); }
+#rough-help-btn { width: 100%; }
+#rough-help { margin-top: 10px; }
+.sahara .rough-open { border: 3px solid var(--gold); font: 400 11px/1 var(--sh-pixel); letter-spacing: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
@@ -835,6 +891,8 @@ span.dump-name { min-height: 0; }
       <button type="button" data-view="year">Year</button>
     </div>
   </div>
+
+  <button class="rough-open" type="button" id="rough-btn">Bad brain day</button>
 
   <!-- Day view: type, pick how long, add. The next one picks up where it ends. Kept outside
        #cal so a redraw never wipes what's being typed. -->
@@ -988,6 +1046,29 @@ span.dump-name { min-height: 0; }
   </div>
 </dialog>
 
+<!-- Bad brain day: hides the day and shows one thing. rough.js runs it. -->
+<dialog id="rough" aria-labelledby="rough-title">
+  <div class="dump-head">
+    <h2 id="rough-title" tabindex="-1">One thing. That’s it.</h2>
+    <button class="btn" type="button" id="rough-off">I’m OK now</button>
+  </div>
+  <div class="dump-body" id="rough-body">
+    <div id="rough-one"></div>
+    <section id="rough-booked" hidden></section>
+    <section><h3>The basics</h3><p class="dump-soft">Any of these counts. So does none.</p><div id="rough-basics"></div></section>
+    <section class="rough-wait" id="rough-wait" hidden></section>
+    <section><h3>Your person</h3><div id="rough-person"></div></section>
+    <section>
+      <button class="btn" type="button" id="rough-help-btn" aria-expanded="false" aria-controls="rough-help">I need help now</button>
+      <div class="dump-help" id="rough-help" hidden>
+        <p>If you might be in danger, <b>call your local emergency number</b>.</p>
+        <p>Free helplines near you: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
+      </div>
+    </section>
+  </div>
+  <div class="dump-say" id="rough-say" role="status" hidden></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <!-- shown while dragging an event: drop it here to nudge it by a day or a week -->
 <div class="drop-dock" id="drop-dock" aria-hidden="true" hidden>
@@ -998,6 +1079,7 @@ span.dump-name { min-height: 0; }
 
 <script src="core.js"></script>
 <script src="dump.js"></script>
+<script src="rough.js"></script>
 <!-- Optional cloud sync settings; see firebase-config.js. Missing file = sync stays off. -->
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
@@ -1112,6 +1194,7 @@ span.dump-name { min-height: 0; }
     $('cal-all').classList.toggle('is-plan', v === 'day' && !justOn);
     $('cal-list').innerHTML = side;
     $('cal').innerHTML = html;
+    fitWords();
   }
 
   // only the days that have something on. `earlier` counts the event days before today:
@@ -1164,8 +1247,37 @@ span.dump-name { min-height: 0; }
   // their start and length (overlaps sit side by side); tap an empty half hour to add.
   // Opens on 7am to 7pm (today: from the hour it is now), with the rest behind buttons
   const wide = window.matchMedia('(min-width: 1000px)');
-  let HOUR = wide.matches ? 100 : 72; // px; matches the wide-screen styles
-  wide.addEventListener('change', () => { HOUR = wide.matches ? 100 : 72; render(); });
+  let HOUR = wide.matches ? 124 : 100; // px: tall enough for big words in half an hour
+  wide.addEventListener('change', () => { HOUR = wide.matches ? 124 : 100; render(); });
+  // Give each block in the planner the biggest words its nearness earns that still fit whole
+  function fitWords() {
+    const [small, big] = wide.matches ? [19, 58] : [15, 42];
+    $('cal').querySelectorAll('.plan-ev').forEach((el) => {
+      const text = el.firstElementChild;
+      const words = text.querySelector('span');
+      const room = el.clientHeight - 6;
+      const fits = (size) => {
+        el.style.setProperty('--size', `${size}px`);
+        return text.offsetHeight <= room && text.scrollWidth <= text.clientWidth;
+      };
+      // a word is only ever broken if it's too long at the smallest size
+      words.style.overflowWrap = 'normal';
+      let lo = 13;
+      let hi = Math.round(small + (big - small) * Number(el.dataset.near));
+      if (!fits(hi)) {
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (fits(mid)) lo = mid; else hi = mid;
+        }
+        fits(lo);
+      }
+      words.style.overflowWrap = '';
+    });
+  }
+  let fitting = 0;
+  const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fitWords); };
+  window.addEventListener('resize', fitSoon);
+  if (document.fonts) document.fonts.addEventListener('loadingdone', fitSoon);
   function planner(occs, iso, today) {
     const allDay = occs.filter((o) => !o.item.time);
     const all = occs.filter((o) => o.item.time).map((o) => {
@@ -1223,10 +1335,13 @@ span.dump-name { min-height: 0; }
     }
     html += `<div class="plan-next" style="top:${y(next.start)}px;height:${y(Math.min(1440, next.start + next.length)) - y(next.start)}px">Next: ${C.fmtTime(next.start)}</div>`;
     html += '<div class="plan-lanes">';
+    const upNext = now == null ? null : timed.find((t) => t.e > now && !isDone(t.o.item));
     timed.forEach((t) => {
       const s = Math.max(t.s, win.from);
       const e = Math.min(t.e, win.to);
-      html += `<button class="plan-ev${doneCls(t.o.item)}${e - s <= 30 ? ' is-short' : ''}" type="button" data-type="${t.o.item.type}" data-id="${esc(t.o.item.id)}" style="top:${y(s)}px;height:${(e - s) / 60 * HOUR - 2}px;left:${t.col / t.cols * 100}%;width:${100 / t.cols}%"><em>${timeLabel(t.o.item, t.o)}</em><span>${esc(t.o.item.title)}</span></button>`;
+      const over = iso < today || (now != null && t.e <= now);
+      const near = isDone(t.o.item) || over || now == null ? 0 : C.closeness(t.s - now);
+      html += `<button class="plan-ev${doneCls(t.o.item)}${over ? ' is-over' : ''}${t === upNext ? ' is-next' : ''}${e - s <= 30 ? ' is-short' : ''}" data-near="${near.toFixed(2)}" type="button" data-type="${t.o.item.type}" data-id="${esc(t.o.item.id)}" style="top:${y(s)}px;height:${(e - s) / 60 * HOUR - 2}px;left:${t.col / t.cols * 100}%;width:${100 / t.cols}%"><div><em>${timeLabel(t.o.item, t.o)}</em> <span>${esc(t.o.item.title)}</span></div></button>`;
     });
     html += '</div>';
     if (iso === today) html += `<div class="plan-now"${nowStyle(win.from, win.to)}></div>`;
@@ -1886,6 +2001,11 @@ span.dump-name { min-height: 0; }
   $('dump-btn').hidden = !dump;
   $('dump-btn').addEventListener('click', () => { $('toast').hidden = true; dump.open(); });
 
+  // ── bad brain day (rough.js) ──────────────────────────────────────────
+  const rough = window.EasyRough && EasyRough.attach({ store, storage, dialog: $('rough') });
+  $('rough-btn').hidden = !rough;
+  $('rough-btn').addEventListener('click', () => { $('toast').hidden = true; rough.open(); });
+
   // ── backup ─────────────────────────────────────────────────────────────
   $('backup-save').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(store.exportData(), null, 2)], { type: 'application/json' });
@@ -1984,7 +2104,7 @@ span.dump-name { min-height: 0; }
     lookedAt = Date.now();
     const newest = await siteVersion();
     if (!newest || newest === await loadedVersion) return;
-    if ($('dlg').open || $('dump').open || composer.title.value || press || drag || document.fullscreenElement) return;
+    if ($('dlg').open || $('dump').open || $('rough-form') || composer.title.value || press || drag || document.fullscreenElement) return;
     location.reload();
   }
   document.addEventListener('visibilitychange', getNewest);

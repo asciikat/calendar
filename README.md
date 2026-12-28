@@ -24,6 +24,10 @@ there, or tap an event to change it.
 On a wide screen the add box and the day's list sit on the left and the planner beside them, with
 bigger text and buttons. Longer views show their days two across.
 
+Each block is a bright colour with heavy dark words, and today **the nearer something is, the bigger
+its words**: full size from ten minutes before, fading to normal four hours out. They grow by
+themselves as the day goes on, up to what the block has room for. What's on now, or up next, has a white ring.
+
 **Just what's on** (the switch at the top) hides the hours and leaves only that day's events:
 three things on, three things on screen. This device remembers it.
 
@@ -41,6 +45,18 @@ stay put.
 Everything else (the words, Not today, Let it go, feelings) stays in that browser. It isn't synced
 and isn't in the backup file. If the words sound like someone may be in danger, a note at the top
 says where to get help. That check runs on the device too. The code is in `dump.js`.
+
+## Bad brain day
+**Bad brain day** hides the day and shows one thing, in bright colours. The nearer something is, the
+bigger its words, and they keep growing while the screen is open. **Too big** cuts it into tiny
+steps, **Not this one** swaps it, and after one **Done** it says that's enough.
+
+Below that: the next two things booked today (the rest are behind a button), five basics to tick (each shows the time it was ticked), and
+one person to call or text. **Move to tomorrow** only moves to-dos. Anything else booked stays put
+unless its own **Tomorrow** button is tapped, so an appointment is never moved in bulk.
+
+It stays on until **I'm OK now**, or the end of the day. The ticks and the person's number stay in
+that browser: not synced, not in the backup file. The code is in `rough.js`.
 
 ## Adding and changing an event
 The form asks one thing at a time, with buttons instead of boxes to fill in: what day (**Today**,

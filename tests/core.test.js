@@ -870,3 +870,64 @@ test('the dump stays out of the calendar data and the backup', () => {
   ok(!JSON.stringify(cal.exportData()).includes('ecret'));
   ok(storage.getItem('easycal.dump.v1').includes('ecret'));
 });
+
+// ── bad brain day ──
+const R = window.EasyRough;
+function roughDay(...events) {
+  const t = { now: at(10) };
+  const storage = fakeStorage();
+  const cal = C.createStore({ storage, now: () => t.now, key: 'easycal.simple.v1' });
+  const id = {};
+  events.forEach(([title, time, type, more]) => { id[title] = cal.add({ title, time, type, date: '2026-10-01', durationMin: 30, ...more }).id; });
+  const rough = R.createRough({ store: cal, storage, now: () => t.now });
+  const names = (l) => l.map((x) => x.ev.title);
+  return { t, storage, cal, id, rough, names, one: () => { const { one } = rough.view(); return one && one.ev.title; } };
+}
+test('the nearer it is, the closer to full size', () => {
+  eq([-5, 0, 10, 240, 600, null].map(C.closeness), [1, 1, 1, 0, 0, 0]);
+  const steps = [15, 30, 60, 120, 200].map(C.closeness);
+  ok(steps.every((n, i) => n > 0 && n < 1 && (!i || n < steps[i - 1])));
+  eq([0, 25, 60, 90, 125].map(R.countdown), ['Now', 'In 25 min', 'In 1 hour', 'In 1½ hours', 'In 2 hours']);
+});
+test('the one thing is the soonest, and something booked only takes over within the hour', () => {
+  const { t, rough, one, names } = roughDay(['Later job', '13:00', 'task'], ['Dentist', '11:30', 'health'], ['Any job', null, 'task']);
+  eq(one(), 'Later job');
+  eq(names(rough.view().booked), ['Dentist']);
+  t.now = at(10, 45);
+  eq(one(), 'Dentist');
+  eq(names(rough.view().booked), []);
+});
+test('not this one goes round the others and back', () => {
+  const { rough, id, one } = roughDay(['A', '11:00', 'task'], ['B', '12:00', 'task']);
+  rough.skip(id.A);
+  eq(one(), 'B');
+  rough.skip(id.B);
+  eq(one(), 'A');
+});
+test('done ticks it off in the calendar and rests; undo takes both back', () => {
+  const { cal, rough, id } = roughDay(['A', '11:00', 'task']);
+  const undo = rough.done(id.A);
+  eq([cal.get(id.A).status, rough.view().state.rest], ['done', true]);
+  undo();
+  eq([cal.get(id.A).status, rough.view().state.rest], ['open', false]);
+});
+test('moving to tomorrow finds a free time and can be undone; bookings are not in the jobs', () => {
+  const { cal, rough, id, names } = roughDay(['A', '11:00', 'task'], ['B', '12:00', 'task'], ['C', null, 'task'], ['Vet', '15:00', 'appointment']);
+  cal.add({ title: 'Taken', date: '2026-10-02', time: '12:00', durationMin: 60 });
+  eq(names(rough.view().waiting).sort(), ['B', 'C']);
+  const undo = rough.tomorrow([id.B, id.C]);
+  eq([cal.get(id.B).date, cal.get(id.B).time, cal.get(id.C).date, cal.get(id.C).time], ['2026-10-02', '13:00', '2026-10-02', null]);
+  undo();
+  eq([cal.get(id.B).date, cal.get(id.B).time], ['2026-10-01', '12:00']);
+});
+test('a new day starts clean but keeps the person, and none of it is in the calendar', () => {
+  const { t, storage, rough } = roughDay();
+  rough.on(true);
+  rough.basic('meds');
+  rough.person('Jo', '555 0142');
+  eq(rough.view().state.basics, { meds: '10:00' });
+  ok(!(storage.getItem('easycal.simple.v1') || '').includes('0142'));
+  t.now = at(9, 0, 2);
+  const s = rough.view().state;
+  eq([s.on, s.basics, s.who, s.num], [false, {}, 'Jo', '555 0142']);
+});
