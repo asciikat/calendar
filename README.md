@@ -27,6 +27,21 @@ bigger text and buttons. Longer views show their days two across.
 **Just what's on** (the switch at the top) hides the hours and leaves only that day's events:
 three things on, three things on screen. This device remembers it.
 
+## Brain dump
+**Brain dump** (next to **Add event**) is for a full head. Type or talk a jumble in any order and tap
+**Sort it for me**: each thought becomes a card with a picture. One card at a time is big; tap
+**Today**, **Not today** or **Let it go**, or drag a card by its dots. Feelings get their own shelf
+and never turn into jobs by themselves. **You pick for me** puts one small thing first.
+
+A card in Today is an ordinary event from then on. It takes the next free half hour around what's
+already booked, or its own time if it had one ("dentist 3pm"). Dragging today's cards into a new
+order moves only the cards the brain dump placed: other events, and any card given a time by hand,
+stay put.
+
+Everything else (the words, Not today, Let it go, feelings) stays in that browser. It isn't synced
+and isn't in the backup file. If the words sound like someone may be in danger, a note at the top
+says where to get help. That check runs on the device too. The code is in `dump.js`.
+
 ## Adding and changing an event
 The form asks one thing at a time, with buttons instead of boxes to fill in: what day (**Today**,
 **Tomorrow** or another), what time (or **All day**), how long and what colour. A line at the top
