@@ -820,7 +820,7 @@ test('cards put in today follow on from each other, around what is booked', () =
   cal.add({ title: 'Booked', date: '2026-10-01', time: '10:30', durationMin: 60 });
   dump.move(card('Alpha').id, 'today');
   dump.move(card('Bravo').id, 'today');
-  dump.move(card('Dentist 3pm').id, 'today');
+  dump.move(card('Dentist').id, 'today');
   eq(day(), ['10:00 Alpha', '10:30 Booked', '11:30 Bravo', '15:00 Dentist']);
 });
 test('a new order moves only the cards the brain dump placed', () => {
@@ -869,6 +869,79 @@ test('the dump stays out of the calendar data and the backup', () => {
   ok(!storage.getItem('easycal.simple.v1').includes('ecret'));
   ok(!JSON.stringify(cal.exportData()).includes('ecret'));
   ok(storage.getItem('easycal.dump.v1').includes('ecret'));
+});
+
+// ── the brain dump's planner. NOW is Thursday 1 October 2026, 10am ──
+const L = window.EasyPlan;
+const said = (text) => { const r = L.readWhen(text, NOW); return r.when ? [r.title, r.when.label, r.when.from.slice(5), r.when.to && r.when.to.slice(5)] : [r.title, null]; };
+const due = (to, from = '2026-10-01') => ({ from, to, time: null, before: false, part: null, label: 'x' });
+test('a dump reads when something needs doing', () => {
+  eq(said('Ring the doctor before NYE'), ['Ring the doctor', 'Before NYE', '10-01', '12-30']);
+  eq(said('clean car by friday'), ['Clean car', 'By tomorrow', '10-01', '10-02']);
+  eq(said('pay it before 9 oct'), ['Pay it', 'Before Fri 9 Oct', '10-01', '10-08']);
+  eq(said('post it by the 5th'), ['Post it', 'By Monday', '10-01', '10-05']);
+  eq(said('pack this weekend'), ['Pack', 'This weekend', '10-03', '10-04']);
+  eq(said('email school next week'), ['Email school', 'Next week', '10-05', '10-11']);
+  eq(said('see nan friday week'), ['See nan', 'Fri 9 Oct', '10-09', '10-09']);
+  eq(said('fix gate no rush'), ['Fix gate', 'No rush', '10-01', null]);
+  eq(L.readWhen('gym tomorrow arvo', NOW).when.part, 'afternoon');
+  eq(L.readWhen('clean takes 2 hours by sunday', NOW).len, 120);
+});
+test('words that only look like a date are left alone', () => {
+  ['Write xmas cards', 'Rent is due', 'Drop by mums', 'Buy 2 pies'].forEach((t) => eq(said(t), [t, null]));
+});
+test('one "before NYE" can be about the job before it, or all of them', () => {
+  const whens = (words) => dumped(words).dump.state().cards.map((c) => [c.t, c.when && c.when.label]);
+  eq(whens('clean the car, before nye, buy milk'), [['Clean the car', 'Before nye'], ['Buy milk', null]]);
+  eq(whens('alpha, bravo, all before nye'), [['Alpha', 'Before nye'], ['Bravo', 'Before nye']]);
+  eq(whens('before nye, alpha, bravo by friday'), [['Alpha', 'Before nye'], ['Bravo', 'By tomorrow']]);
+});
+test('the more overloaded, the later it starts and the less goes in a day', () => {
+  const places = (level) => {
+    const { dump } = dumped('alpha, bravo, charlie, delta');
+    dump.setLevel(level);
+    dump.placeAll();
+    return [...dump.today().map((x) => x.ev), ...dump.coming()].map((e) => `${e.date.slice(8)} ${e.time}`);
+  };
+  eq(places(1), ['01 10:15', '01 10:45', '01 11:15', '01 11:45']);
+  eq(places(3), ['02 10:00', '02 11:00', '03 10:00', '03 11:00']);
+  eq(places(4), ['02 11:00', '03 11:00', '04 11:00', '05 11:00']);
+});
+test('a suggestion keeps to the deadline, even when it is a squeeze', () => {
+  const busy = [item({ title: 'Work', date: '2026-10-01', time: '08:00', durationMin: 780 })];
+  const at = L.suggest(busy, { title: 'Alpha', when: due('2026-10-01'), len: 30 }, { level: 4, now: NOW });
+  eq([at.date, at.time, at.tight], ['2026-10-01', '21:00', true]);
+  const none = L.suggest([], { title: 'Alpha', when: { ...due('2026-10-01'), time: '09:00', before: true }, len: 30 }, { level: 2, now: NOW });
+  eq([none.time, none.tight], [null, true]);
+});
+test('calling an office goes on a weekday in office hours, ringing family can be any day', () => {
+  const sat = new Date(2026, 9, 3, 10, 0).getTime();
+  const on = (title) => L.suggest([], { title, when: due('2026-10-09', '2026-10-03'), len: 15 }, { level: 1, now: sat }).date;
+  eq([on('Ring the bank'), on('Ring mum')], ['2026-10-05', '2026-10-03']);
+});
+test('another time is a different one, and a day can be picked by hand', () => {
+  const { dump, card, ev } = dumped('alpha before nye');
+  dump.setLevel(2);
+  const { id } = card('Alpha');
+  const seen = [];
+  for (let i = 0; i < 4; i += 1) { const o = dump.offer(id); seen.push(`${o.date} ${o.time}`); dump.another(id, o); }
+  eq(new Set(seen).size, 4);
+  dump.setDay(id, '2026-10-20');
+  const at = dump.offer(id);
+  eq([at.date, at.late], ['2026-10-20', false]);
+  const undo = dump.place(id, at);
+  eq([ev('Alpha').date, ev('Alpha').type, dump.coming().length], ['2026-10-20', 'task', 1]);
+  dump.move(ev('Alpha').id, 'pile');
+  eq(card('Alpha').when.label, 'Before nye');
+  undo();
+  eq(card('Alpha').bin, 'pile');
+});
+test('how overloaded is asked afresh each day', () => {
+  const { t, dump } = dumped('alpha');
+  dump.setLevel(3);
+  eq(dump.level(), 3);
+  t.now += 86400000;
+  eq(dump.level(), null);
 });
 
 // ── bad brain day ──

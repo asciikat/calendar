@@ -34,15 +34,25 @@ three things on, three things on screen. This device remembers it.
 ## Brain dump
 **Brain dump** (next to **Add event**) is for a full head. Type or talk a jumble in any order and tap
 **Sort it for me**: each thought becomes a card with a picture. One card at a time is big; tap
-**Today**, **Not today** or **Let it go**, or drag a card by its dots. Feelings get their own shelf
-and never turn into jobs by themselves. **You pick for me** puts one small thing first.
+**Today**, **Not today** or **Let it go**, or drag a card by its dots.
 
-A card in Today is an ordinary event from then on. It takes the next free half hour around what's
+It asks **How's your head?** once a day, and that sets how much it plans: five jobs a day when OK,
+three when pretty full, two with rest around them when overloaded, one when fried. The last two
+leave today alone if there's time. Then, for the big card, it asks **when it needs doing** and
+**how long it might take**, and offers a day and time. Anything already said is skipped: "before
+NYE", "by Friday", "this weekend", "takes 2 hours". Tap a day in the strip or **Another time** for
+something else, or **Plan them all for me** (half an hour each unless you said). It only suggests
+times that are free, before the due date, and keeps calls to doctors, banks and the like to
+weekday office hours. The planner is in `plan.js`.
+
+Feelings get their own shelf and never turn into jobs by themselves. **You pick for me** puts one small thing first.
+
+A card given a day is an ordinary event from then on. One put straight in Today takes the next free half hour around what's
 already booked, or its own time if it had one ("dentist 3pm"). Dragging today's cards into a new
 order moves only the cards the brain dump placed: other events, and any card given a time by hand,
 stay put.
 
-Everything else (the words, Not today, Let it go, feelings) stays in that browser. It isn't synced
+Everything else (the words, how your head is, Not today, Let it go, feelings) stays in that browser. It isn't synced
 and isn't in the backup file. If the words sound like someone may be in danger, a note at the top
 says where to get help. That check runs on the device too. The code is in `dump.js`.
 

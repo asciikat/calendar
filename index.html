@@ -760,10 +760,50 @@ span.dump-name { min-height: 0; }
 .dump-grip { flex: none; width: 44px; height: 48px; padding: 0; border: 0; background: none; color: var(--smog); font-size: 24px; touch-action: none; cursor: grab; }
 .dump-card .btn { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; font-size: 16px; }
 .dump-card.is-lit { border-color: var(--gold); background: var(--asphalt-hi); }
-.dump-card.is-big { padding-block: 16px; }
+.dump-pic { display: grid; place-items: center; align-self: stretch; min-width: 50px; background: var(--bright, transparent); }
+.dump-card[style] { padding: 0 4px 0 0; }
+/* the big card: one bright block, dark words, one question */
+.dump-card.is-big { display: block; padding: 14px; border: 0; background: var(--bright); color: var(--shade); }
+.dump-top { display: flex; align-items: center; gap: 10px; }
+.is-big .dump-pic { min-width: 0; background: none; }
+.is-big .dump-grip { color: var(--shade); }
+.dump-ask { margin-top: 12px; padding-top: 12px; border-top: 3px solid var(--shade); }
+.dump-ask h4 { margin: 0 0 8px; font: 800 24px/1.1 var(--font-hud); }
+.dump-chips, .dump-said, .dump-yes { display: flex; flex-wrap: wrap; gap: 8px; }
+.dump-said { margin-bottom: 14px; }
+.dump-chip { min-height: 48px; padding: 0 14px; border: 2px solid var(--shade); background: none; color: var(--shade); font: 800 19px/1.1 var(--font-hud); }
+.dump-chip:hover { background: rgba(5, 4, 10, .12); }
+.dump-said .dump-chip { min-height: 44px; padding: 0 10px; border-width: 0; background: rgba(5, 4, 10, .14); font-size: 17px; }
+.dump-date { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font: 800 18px/1.1 var(--font-hud); }
+.dump-date input { min-height: 48px; padding: 0 10px; border: 2px solid var(--shade); border-radius: 0; background: var(--shade); color: #fff; color-scheme: dark; font: 700 17px/1 var(--font-body); }
+.dump-body .dump-offer { margin: 0 0 4px; font: 900 44px/1 var(--font-display); }
+.dump-offer b { display: inline-block; margin-left: .3em; }
+.dump-ask p { font-weight: 600; }
+.dump-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+.dump-week button { min-height: 66px; padding: 4px 0; border: 0; background: rgba(5, 4, 10, .14); color: var(--shade); font: 800 20px/1.1 var(--font-hud); }
+.dump-week button[aria-pressed="true"] { background: var(--shade); color: #fff; }
+.dump-week small, .dump-week i { display: block; font-size: 14px; font-style: normal; }
+.dump-week i { font-size: 9px; letter-spacing: 1px; }
+.dump-yes button { flex: 1 1 130px; min-height: 58px; }
+.dump-yes [data-place] { flex-grow: 2; border: 0; background: var(--shade); color: #fff; font: 800 22px/1.1 var(--font-hud); }
+.dump-body .dump-all { width: 100%; min-height: 50px; margin-bottom: 10px; border-color: var(--gold); color: var(--gold); }
+/* how overloaded: asked once a day */
+#dump-level { margin-bottom: 20px; }
+#dump-level.is-set { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; background: var(--asphalt-hi); }
+#dump-level.is-set > span:nth-child(2) { flex: 1; min-width: 0; color: var(--smog); }
+#dump-level.is-set b { display: block; color: var(--ink); font: 800 20px/1.1 var(--font-hud); }
+.dump-face { font-size: 34px; line-height: 1; }
+.dump-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dump-levels button { min-height: 96px; padding: 8px 2px; border: 0; color: var(--shade); font: 800 18px/1.05 var(--font-hud); }
+.dump-levels span { display: block; margin-bottom: 6px; font-size: 38px; line-height: 1; }
+.dump-levels button:nth-child(1) { background: #7cf29a; }
+.dump-levels button:nth-child(2) { background: #ffd166; }
+.dump-levels button:nth-child(3) { background: #ff9b3d; }
+.dump-levels button:nth-child(4) { background: #ff8fc0; }
+#dump-coming { margin-top: 22px; }
 .is-big .dump-pic { font-size: 50px; }
-.is-big input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 4px 0; border: 0; border-bottom: 2px dashed var(--smog); border-radius: 0; background: none; font: 700 21px/1.3 var(--font-body); -webkit-user-select: text; user-select: text; }
-.dump-card.is-block { border-color: transparent; background: #143631; }
+.is-big textarea { display: block; flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 4px 0; border: 0; border-bottom: 2px dashed rgba(5, 4, 10, .45); border-radius: 0; background: none; color: var(--shade); overflow: hidden; resize: none; font: 900 32px/1.1 var(--font-display); -webkit-user-select: text; user-select: text; }
+.dump-card.is-block { border-color: transparent; background: var(--asphalt-hi); }
 .dump-card.is-block.is-lit { border-color: var(--gold); }
 .dump-card.is-fixed { background: var(--asphalt-hi); }
 .dump-none { padding: 24px 16px; border: 2px dashed var(--line); color: var(--smog); text-align: center; }
@@ -1005,14 +1045,14 @@ span.dump-name { min-height: 0; }
   </div>
   <div class="dump-body" id="dump-body">
     <section id="dump-write">
-      <label for="dump-mess"><b>Get it out of your head.</b> Messy is fine. Spelling doesn’t matter.</label>
-      <textarea id="dump-mess" placeholder="Just start typing…"></textarea>
+      <label for="dump-mess"><b>Get it out of your head.</b> Messy is fine. Say when it’s due if you know, like “before NYE”.</label>
+      <textarea id="dump-mess" placeholder="ring the doctor before NYE, clean the car by Friday, no dog food, so tired"></textarea>
       <div class="dump-row">
         <button class="btn btn--primary" type="button" id="dump-go">Sort it for me</button>
         <button class="btn" type="button" id="dump-back">Back to my cards</button>
       </div>
       <p class="dump-soft">Rather talk? Tap the mic on your phone’s keyboard.</p>
-      <p class="dump-soft">This stays on this device. Only what you put in Today goes in your calendar.</p>
+      <p class="dump-soft">This stays on this device. Only cards you give a day go in your calendar.</p>
     </section>
     <section id="dump-sort" hidden>
       <div class="dump-help" id="dump-help" hidden>
@@ -1021,6 +1061,7 @@ span.dump-name { min-height: 0; }
         <p>Free helplines near you: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
         <button class="btn" type="button" id="dump-help-hide">Hide this</button>
       </div>
+      <div id="dump-level"></div>
       <div class="dump-cols">
         <div>
           <div id="dump-pile" data-bin="pile"></div>
@@ -1028,6 +1069,7 @@ span.dump-name { min-height: 0; }
         </div>
         <div>
           <div id="dump-today" data-bin="today"></div>
+          <div id="dump-coming"></div>
           <div class="dump-row">
             <button class="btn" type="button" id="dump-pick">You pick for me</button>
             <button class="btn" type="button" id="dump-more">Dump more</button>
@@ -1078,6 +1120,7 @@ span.dump-name { min-height: 0; }
 </div>
 
 <script src="core.js"></script>
+<script src="plan.js"></script>
 <script src="dump.js"></script>
 <script src="rough.js"></script>
 <!-- Optional cloud sync settings; see firebase-config.js. Missing file = sync stays off. -->
