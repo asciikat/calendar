@@ -393,6 +393,14 @@
     if (!gap || gap[0] !== startMin) return DEFAULT_DURATION;
     return Math.max(15, Math.min(DEFAULT_DURATION, Math.floor((gap[1] - startMin) / 15) * 15));
   }
+  // How close something is, given the minutes until it starts: 1 when it's within ten minutes or
+  // on now, fading to 0 four hours out (or for null: over, or another day). The planner and
+  // bad brain day turn this into the size of the words
+  function closeness(minutes) {
+    if (minutes == null) return 0;
+    if (minutes <= 10) return 1;
+    return Math.max(0, 1 - Math.sqrt((minutes - 10) / 230));
+  }
   // the hours to draw: 7am to 7pm, stretched to whole hours around anything outside it.
   // `now` is set for today: the hours already gone are left out, and there's always a few
   // hours ahead. `early` brings hours back: 'day' from 7am, 'all' from midnight. `draft`
@@ -929,7 +937,7 @@
     covers, dueToSlip, shiftTime, moveToDate, dropPatch, compareItems, occurrences,
     rangeFor, stepAnchor, rightNow, leaveAtMs, pickCandidates,
     busyBlocks, freeGaps, findSlot, assignLanes,
-    DAY_START, DAY_END, MAX_LENGTH, stepDuration, nextStart, defaultLength, planWindow,
+    DAY_START, DAY_END, MAX_LENGTH, stepDuration, nextStart, defaultLength, planWindow, closeness,
     parseQuick, createStore, sanitizeSettings, mergeItems,
   };
 });
